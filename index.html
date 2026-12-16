@@ -365,6 +365,16 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
   <canvas id="paper" aria-label="ヘラで紙に塗った色と見本の比較"></canvas>
   <div class="pair fade" id="rpair" style="margin-top:12px"></div>
   <div class="facts fade" id="rfacts"></div>
+  <div class="hintc fade" id="rhint"></div>
+<style>
+.hintc{margin-top:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 6px 14px -12px rgba(90,55,20,.5)}
+.hintc h4{margin:0 0 6px;font-size:14px;color:var(--accd)}
+.hintc .ln{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;line-height:1.5;padding:4px 0}
+.hintc .ln+.ln{border-top:1.5px dashed var(--line)}
+.hintc .ln>span:first-child{color:var(--mute);font-size:12.5px;font-weight:700}
+.hintc .ln b{color:var(--num)}
+.hintc i.sw{display:inline-block;width:18px;height:18px;border-radius:6px;vertical-align:-4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+</style>
   <div class="bar"><button class="btn sub" id="home2" style="font-size:16px;padding:0 22px">ホーム</button><button class="btn" id="again">次の色</button></div>
 </section>
 
@@ -756,6 +766,20 @@ function startRound(){
   dirty=true;requestAnimationFrame(frame);
 }
 
+/* 答えのヒント：何を足せばよかったか、最初からならどう作るか */
+function mixLab(d){let t=0;for(const k in d)t+=d[k];if(!t)return null;const c=[0,0,0];
+  KEYS.forEach((k,i)=>{const w=(d[k]||0)/t;if(w){c[0]+=w*LOGP[i][0];c[1]+=w*LOGP[i][1];c[2]+=w*LOGP[i][2]}});return oklab(...c.map(Math.exp))}
+function advise(T,cur){
+  const base={};for(const k of KEYS)if(cur[k]>.004)base[k]=cur[k];
+  const nowSc=Object.keys(base).length?scoreOf(T.lab,mixLab(base)):0;
+  let add=null;const tryAdd=a=>{const d={...base};for(const k in a)d[k]=(d[k]||0)+a[k];const sc=scoreOf(T.lab,mixLab(d));if(!add||sc>add.sc+.001||(Math.abs(sc-add.sc)<.001&&Object.values(a).reduce((x,y)=>x+y,0)<Object.values(add.a).reduce((x,y)=>x+y,0)))add={a,sc}};
+  for(const k of KEYS)for(let n=1;n<=10;n++)tryAdd({[k]:n});
+  for(let i=0;i<K;i++)for(let j=i+1;j<K;j++)for(let n=1;n<=6;n++)for(let m=1;m<=6;m++)tryAdd({[KEYS[i]]:n,[KEYS[j]]:m});
+  let best=null;const tryNew=d=>{const sc=scoreOf(T.lab,mixLab(d));if(!best||sc>best.sc)best={d,sc}};
+  for(let i=0;i<K;i++){tryNew({[KEYS[i]]:1});for(let j=i+1;j<K;j++){for(let n=1;n<=8;n++)for(let m=1;m<=8;m++)tryNew({[KEYS[i]]:n,[KEYS[j]]:m});
+    for(let l=j+1;l<K;l++)for(let n=1;n<=5;n++)for(let m=1;m<=5;m++)for(let o=1;o<=5;o++)tryNew({[KEYS[i]]:n,[KEYS[j]]:m,[KEYS[l]]:o})}}
+  return{nowSc,add:add&&add.sc>nowSc+.5?add:null,best}}
+const recipe=d=>KEYS.filter(k=>d[k]).map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${fmtD(d[k])}</span>`).join('');
 /* 混ざりきったところの色で判定する */
 function judgeColor(){
   const pts=[],G2=3;
@@ -809,15 +833,18 @@ function finishRound(){
   const st=store.stats;st.games++;st.rounds++;
   st.streak90=sc>=90?st.streak90+1:0;st.streak85=sc>=85?st.streak85+1:0;st.bestStreak=Math.max(st.bestStreak,st.streak90);
   const isBest=store.top==null||sc>store.top;if(isBest)store.top=sc;store.dex.unshift({h:hex,n:near.no,t:T.no,th:T.hex,s:sc,at:Date.now()});store.dex=store.dex.slice(0,400);save();
-  $('rscore').classList.remove('on');$('rpair').classList.remove('on');$('rfacts').classList.remove('on');
+  $('rscore').classList.remove('on');$('rpair').classList.remove('on');$('rfacts').classList.remove('on');$('rhint').classList.remove('on');
   $('rv').innerHTML=`0.00<small>%</small>`;$('rc').textContent='';
   $('rpair').innerHTML=card('見本',T.hex,noTxt(T.no),nameHtml(T))+card('あなたの色',hex,noTxt(near.no),nameHtml(near));
+  const adv=advise(T,drops);
+  $('rhint').innerHTML=`<h4>答えのヒント</h4>`+(adv.add?`<div class="ln"><span>あと足すなら</span><span class="drops">${recipe(adv.add.a)}</span><span>→ <b>${pct(adv.add.sc)}%</b></span></div>`:`<div class="ln"><span>あと足すなら</span><span>この色からは、これ以上足してもあまり近づきません</span></div>`)+
+    `<div class="ln"><span>最初から作るなら</span><span class="drops">${recipe(adv.best.d)}</span><span>→ <b>${pct(adv.best.sc)}%</b></span></div>`;
   $('rfacts').innerHTML=`<div>かかった時間<b>${fmtT(sec)}</b></div><div>連続90%以上<b>${st.streak90}</b></div><div>使った量<b>${fmtD(Math.round(sum*100)/100)}滴</b></div><div class="wide">使った絵の具<div class="drops">${dropsHtml(drops)}</div></div>`;
   show('res');$('again').disabled=true;$('home2').disabled=true;
   paperAnim(hex,T,()=>{
     $('rscore').classList.add('on');const t1=performance.now();
     (function count(now){const f=Math.min(1,(now-t1)/700),v=sc*(1-(1-f)**3);$('rv').innerHTML=`${pct(f<1?v:sc)}<small>%</small>`;
-      if(f<1)requestAnimationFrame(count);else{$('rc').textContent=isBest&&st.games>1?'最高記録を更新！':comment(sc);$('rpair').classList.add('on');$('rfacts').classList.add('on');$('again').disabled=false;$('home2').disabled=false;
+      if(f<1)requestAnimationFrame(count);else{$('rc').textContent=isBest&&st.games>1?'最高記録を更新！':comment(sc);$('rpair').classList.add('on');$('rfacts').classList.add('on');$('rhint').classList.add('on');$('again').disabled=false;$('home2').disabled=false;
         unlock('first');if(st.games>=10)unlock('p10');if(st.games>=25)unlock('p25');if(st.games>=50)unlock('p50');if(st.games>=100)unlock('p100');if(st.games>=200)unlock('p200');
         if(sc>=80)unlock('s80');if(sc>=90)unlock('s90');if(sc>=95)unlock('s95');if(sc>=98)unlock('s98');if(sc>=99)unlock('s99');if(sc>=100)unlock('s100');
         if(st.streak90>=3)unlock('st3');if(st.streak85>=5)unlock('st5');if(st.streak90>=10)unlock('st10');if(st.streak90>=20)unlock('st20');
