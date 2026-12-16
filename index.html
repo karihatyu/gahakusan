@@ -173,6 +173,22 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .pgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mute);line-height:1.25}
 .pgrid i{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
 .pgrid button.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--num)}
+.dcolors .grp{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;box-shadow:none;height:auto;border-radius:0;position:relative}
+.dcolors .grp i{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.dcolors .grp.on{box-shadow:none}
+.dcolors .grp.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--num)}
+.dcolors .grp small,.pgrid small{font-size:10px;line-height:1.2;color:var(--ink);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{position:absolute;top:-4px;right:0;min-width:18px;height:18px;border-radius:9px;background:#5a3e2b;color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 4px}
+.pgrid button{position:relative}
+.pgrid .cnt{right:4px}
+.pback{min-height:40px;color:var(--accd);font-weight:700;margin-bottom:6px}
+.gstrip{display:flex;height:64px;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);margin:6px 0 12px}
+.gstrip button{flex:1;min-width:0}
+.gstrip button.on{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px var(--num)}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mute)}
+.vgrid i{width:100%;aspect-ratio:1;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.vgrid button.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--num)}
 .dcolors .more{flex:none;min-height:40px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--accd);font-size:12.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);width:auto;height:auto}
 </style>
 <section id="drawv" hidden>
@@ -301,7 +317,7 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 
 <style>
 .score{text-align:center;margin:4px 0 10px}
-.score .v{font-size:clamp(72px,24vw,100px);line-height:1;color:var(--num);font-weight:700}
+.score .v{font-size:clamp(44px,13vw,56px);line-height:1;color:var(--num);font-weight:700}
 .score .v small{font-size:.35em}
 .score .c{font-size:21px;font-weight:700;margin-top:6px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -843,14 +859,21 @@ function madeColors(){const seen=new Set(),out=[];for(const d of store.dex){if(s
     const [L,a,b]=oklab(...hexLin(d.h)),C=Math.hypot(a,b);let hu=Math.atan2(b,a)*180/Math.PI;hu=(hu-15+360)%360;out.push({...d,L,C,hu})}
   const col=out.filter(d=>d.C>=.035).sort((p,q)=>Math.round(p.hu/12)-Math.round(q.hu/12)||q.L-p.L),gray=out.filter(d=>d.C<.035).sort((p,q)=>q.L-p.L);
   return[...col,...gray]} // 色合いの順（赤→黄→緑→青→紫）、その中で明るい順。灰色系は最後
+/* 色の名前ごとにまとめる（1段目）→ その中で作った色を明るい順に（2段目） */
+function colorGroups(){const m=new Map();for(const d of madeColors()){const j=nameIndex(d.n);if(!m.has(j))m.set(j,[]);m.get(j).push(d)}
+  const gs=[...m].map(([j,items])=>{const [n,y,h]=COLOR_NAMES[j],[L,a,b]=oklab(...hexLin(h)),C=Math.hypot(a,b);let hu=(Math.atan2(b,a)*180/Math.PI-15+360)%360;
+    return{j,name:n,yomi:y,rep:h,L,C,hu,items:items.sort((p,q)=>q.L-p.L)}});
+  return[...gs.filter(g=>g.C>=.035).sort((p,q)=>Math.round(p.hu/12)-Math.round(q.hu/12)||q.L-p.L),...gs.filter(g=>g.C<.035).sort((p,q)=>q.L-p.L)]}
+const grpOf=(gs,hex)=>gs.find(g=>g.items.some(d=>d.h===hex));
 function renderDrawTools(){
   $('brushes').innerHTML=BTYPES.map(([k,n])=>`<button data-b="${k}" class="${dstate.type===k?'on':''}">${n}</button>`).join('');
-  const cs=madeColors();if(!dstate.color&&cs.length)dstate.color=cs[0].h;
-  $('dcolors').innerHTML=cs.length?cs.map(d=>`<button data-c="${d.h}" class="${dstate.color===d.h?'on':''}" style="background:${d.h}" aria-label="${COLOR_NAMES[nameIndex(d.n)][0]}"></button>`).join(''):'<span class="none">ゲームで色を作ると、ここに並びます</span>';
+  const gs=colorGroups();if(!dstate.color&&gs.length)dstate.color=gs[0].items[0].h;const sel=grpOf(gs,dstate.color);
+  $('dcolors').innerHTML=gs.length?gs.map(g=>`<button class="grp ${g===sel?'on':''}" data-g="${g.j}" aria-label="${g.name}"><i style="background:${g===sel?dstate.color:g.rep}"></i><small>${g.name}</small>${g.items.length>1?`<em class="cnt">${g.items.length}</em>`:''}</button>`).join(''):'<span class="none">ゲームで色を作ると、ここに並びます</span>';
   for(const b of $('dmode').children)b.classList.toggle('on',b.dataset.m===dstate.mode);
 }
 $('brushes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.type=b.dataset.b;dstate.mode='pen';renderDrawTools()};
-$('dcolors').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.color=b.dataset.c;dstate.mode='pen';renderDrawTools()};
+$('dcolors').onclick=e=>{const b=e.target.closest('.grp');if(!b)return;const g=colorGroups().find(x=>x.j===+b.dataset.g);if(!g)return;
+  if(g.items.length===1){dstate.color=g.items[0].h;dstate.mode='pen';renderDrawTools()}else openPalette(g.j)};
 $('dmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.mode=b.dataset.m;renderDrawTools()};
 /* 絵の保存（端末の中に10枚まで） */
 const MAXPIC=10;let dbp=null;
@@ -885,11 +908,19 @@ async function openDraw(id){
   ddirty=true;show('drawv');renderDrawTools();requestAnimationFrame(()=>{fitDraw();drawLoop()})}
 $('toDraw').onclick=openGallery;
 $('dBack').onclick=async()=>{await saveCurrent();openGallery()};
-$('dMore').onclick=()=>{const cs=madeColors();if(!cs.length)return toast('ゲームで色を作ると、ここに並びます');
-  const sh=document.createElement('div');sh.className='psheet';
-  sh.innerHTML=`<div><h3>作った色 ${cs.length}色</h3><p>色合いの順に並んでいます</p><div class="pgrid">${cs.map(d=>`<button data-c="${d.h}" class="${dstate.color===d.h?'on':''}"><i style="background:${d.h}"></i>${COLOR_NAMES[nameIndex(d.n)][0]}</button>`).join('')}</div></div>`;
-  sh.onclick=e=>{const b=e.target.closest('button');if(b){dstate.color=b.dataset.c;dstate.mode='pen';renderDrawTools();const on=$('dcolors').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}if(b||e.target===sh)sh.remove()};
-  document.body.appendChild(sh)};
+function openPalette(openJ){const gs=colorGroups();if(!gs.length)return toast('ゲームで色を作ると、ここに並びます');
+  const sh=document.createElement('div');sh.className='psheet';const box=document.createElement('div');sh.appendChild(box);
+  const pick=h=>{dstate.color=h;dstate.mode='pen';renderDrawTools();sh.remove();const on=$('dcolors').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})};
+  const lv1=()=>{const n=gs.reduce((a,g)=>a+g.items.length,0);
+    box.innerHTML=`<h3>色の名前 ${gs.length}種類</h3><p>作った色 ${n}色・タップするとその色の仲間が開きます</p><div class="pgrid">${gs.map(g=>`<button data-g="${g.j}"><i style="background:${g.rep}"></i><small>${g.name}</small>${g.items.length>1?`<em class="cnt">${g.items.length}</em>`:''}</button>`).join('')}</div>`};
+  const lv2=j=>{const g=gs.find(x=>x.j===j);
+    box.innerHTML=`<button class="pback" data-back="1">← 色の名前にもどる</button><h3>${g.name}${g.yomi?`<span style="font-size:13px;color:var(--mute);font-weight:500">（${g.yomi}）</span>`:''}</h3><p>この名前で作った色 ${g.items.length}色・明るい順</p>
+      <div class="gstrip">${g.items.map(d=>`<button data-c="${d.h}" class="${dstate.color===d.h?'on':''}" style="background:${d.h}" aria-label="${noTxt(d.n)}"></button>`).join('')}</div>
+      <div class="vgrid">${g.items.map(d=>`<button data-c="${d.h}" class="${dstate.color===d.h?'on':''}"><i style="background:${d.h}"></i>${noTxt(d.n)}</button>`).join('')}</div>`};
+  sh.onclick=e=>{if(e.target===sh)return sh.remove();const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.back)return lv1();if(b.dataset.g){const g=gs.find(x=>x.j===+b.dataset.g);return g.items.length===1?pick(g.items[0].h):lv2(g.j)}if(b.dataset.c)pick(b.dataset.c)};
+  openJ!=null?lv2(openJ):lv1();document.body.appendChild(sh)}
+$('dMore').onclick=()=>openPalette(null);
 function fitDraw(){const r=$('dwrap').getBoundingClientRect(),b=Math.min((r.width-16)/DW,(r.height-16)/DH);dstate.base=b;dcv.style.width=DW*b+'px';dcv.style.height=DH*b+'px';
   dstate.z=1;dstate.tx=(r.width-DW*b)/2;dstate.ty=(r.height-DH*b)/2;applyZ()}
 function applyZ(){$('dzoom').style.transform=`translate(${dstate.tx}px,${dstate.ty}px) scale(${dstate.z})`}
