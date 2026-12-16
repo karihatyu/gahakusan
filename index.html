@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>画伯さん</title>
-<meta name="claude:search" content="見本の色を見ながら、パレットの絵の具（赤・黄・青・白・黒）を1滴ずつ混ぜて同じ色をつくる、スマホ向けの色合わせゲーム。1ゲーム5問で、色の近さを100点満点で採点し、見本のレシピと自分の配合を見比べられます。白い画用紙の上に絵の具とパレットを描いた明るい画面で、難しさは3段階。色彩感覚トレーニング、混色パズルの一種です。">
+<meta name="claude:search" content="見本の色を見ながら、パレットの絵の具を混ぜ皿に落とし、指でかき混ぜて同じ色をつくるスマホ向けの色合わせゲーム。お題は番号と色名のついた約3万色の色見本から出て、つくった色の番号と見比べて何％合っているかを採点します。白い混ぜ皿と木のパレットを描いた明るい画面で、絵の具3色・6色・9色の3段階。混色パズル、色彩感覚トレーニングの一種です。">
 <meta name="theme-color" content="#2747c9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="画伯さん">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16151d);--ink:light-dark(#1e1d2b,#f1eff8);--mute:light-dark(#7b7888,#a9a6b8);--line:light-dark(#e8e4dc,#33313f);--soft:light-dark(#f2eee6,#22202b);--acc:light-dark(#2747c9,#8ea4ff);--accs:light-dark(#e6ebfc,#252c4d);--wood:light-dark(#ead5b4,#4a3b2a);--woodd:light-dark(#d9bd92,#5c4a35)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16151d);--ink:light-dark(#1e1d2b,#f1eff8);--mute:light-dark(#7b7888,#a9a6b8);--line:light-dark(#e8e4dc,#33313f);--soft:light-dark(#f2eee6,#22202b);--acc:light-dark(#2747c9,#8ea4ff);--accs:light-dark(#e6ebfc,#252c4d);--wood:light-dark(#ead5b4,#4a3b2a);--woodd:light-dark(#d9bd92,#5c4a35);--card:light-dark(#fff,#201f29)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -21,29 +21,30 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 h1,h2,.disp{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400}
 main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 120px)}
+main.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 200px)}
 .mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
+<main id="main">
 
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--mute);font-weight:700}
 .top button{min-height:44px;padding:0 6px;color:var(--acc)}
 .top button:disabled{color:var(--line)}
 h1{font-size:clamp(40px,11vw,56px);line-height:1.05;margin:6px 0 4px;letter-spacing:.02em}
-h1 span{display:inline-block}
 h2{font-size:22px;margin:30px 0 12px;line-height:1.2}
 .lead{font-size:17px;margin:0 0 14px}
 .hero{position:relative;height:clamp(230px,62vw,330px);margin:8px 0 6px}
 .board{position:absolute;inset:6% 2% 4% 4%;background:radial-gradient(circle at 30% 30%,var(--wood),var(--woodd));border-radius:58% 42% 52% 48%/55% 48% 52% 45%;box-shadow:0 18px 40px -22px rgba(60,40,10,.6)}
-.board::after{content:"";position:absolute;left:16%;bottom:18%;width:13%;aspect-ratio:1;border-radius:50%;background:var(--bg)}
+.board::after{content:"";position:absolute;left:10%;bottom:16%;width:12%;aspect-ratio:1;border-radius:50%;background:var(--bg)}
 .blob{position:absolute;width:15%;aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;box-shadow:inset -4px -6px 0 rgba(0,0,0,.12),inset 4px 4px 0 rgba(255,255,255,.35)}
-.card{position:absolute;right:3%;top:0;width:34%;aspect-ratio:3/4;background:#fff;border-radius:10px;box-shadow:0 14px 30px -14px rgba(0,0,0,.45);padding:7%;transform:rotate(6deg);display:flex;flex-direction:column;gap:6%}
-.card i{flex:1;border-radius:6px}
-.card b{font-size:12px;color:#555;text-align:center}
+.hcard{position:absolute;right:3%;top:0;width:34%;aspect-ratio:3/4;background:#fff;border-radius:10px;box-shadow:0 14px 30px -14px rgba(0,0,0,.45);padding:7%;transform:rotate(6deg);display:flex;flex-direction:column;gap:4%;color:#333}
+.hcard i{flex:1;border-radius:6px}
+.hcard b{font-size:clamp(10px,2.8vw,14px);line-height:1.3;white-space:nowrap}
+.hcard small{font-size:clamp(9px,2.2vw,11px);color:#777;white-space:nowrap}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .opt button{border:2px solid var(--line);border-radius:18px;min-height:64px;padding:8px 4px;font-weight:800;font-size:17px;background:var(--bg)}
 .opt button small{display:block;font-size:12px;color:var(--mute);font-weight:500;line-height:1.35;margin-top:2px}
@@ -61,19 +62,19 @@ h2{font-size:22px;margin:30px 0 12px;line-height:1.2}
 </style>
 <section id="home">
   <div class="top"><span>色をつくるゲーム</span><span></span></div>
-  <h1><span>画伯さん</span></h1>
+  <h1>画伯さん</h1>
   <div class="hero" aria-hidden="true">
     <div class="board">
-      <span class="blob" style="left:12%;top:14%;background:#d1233a"></span>
+      <span class="blob" style="left:14%;top:14%;background:#d1233a"></span>
       <span class="blob" style="left:34%;top:6%;background:#f7d117"></span>
       <span class="blob" style="left:56%;top:14%;background:#1f4fb5"></span>
       <span class="blob" style="left:40%;top:44%;background:#ffffff"></span>
-      <span class="blob" style="left:64%;top:46%;background:#222"></span>
-      <span class="blob" style="left:22%;top:46%;width:12%;background:#e8692c"></span>
+      <span class="blob" style="left:62%;top:48%;background:#222"></span>
+      <span class="blob" style="left:26%;top:40%;width:12%;background:#e8692c"></span>
     </div>
-    <div class="card"><i style="background:#6a9a3c"></i><b>この色をつくろう</b></div>
+    <div class="hcard"><i style="background:#6a9a3c"></i><b>くすんだ黄緑</b><small>L55・C42・h125</small></div>
   </div>
-  <p class="lead">見本の色を見ながら、パレットの絵の具を1滴ずつ混ぜて同じ色をつくろう。1ゲーム5問、100点満点で採点します。</p>
+  <p class="lead">番号つきの約3万色の色見本から、お題がランダムに出ます。絵の具を混ぜ皿に落として、指でかき混ぜて同じ色をつくろう。1ゲーム5問、何％合っているかで採点します。</p>
   <h2>むずかしさ</h2>
   <div class="opt" id="modes"></div>
   <h2>ベストスコア</h2>
@@ -83,34 +84,27 @@ h2{font-size:22px;margin:30px 0 12px;line-height:1.2}
 </section>
 
 <style>
-.cmp{position:relative;width:min(100%,360px);aspect-ratio:1;margin:6px auto 4px;border-radius:50%;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 18px 40px -22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.06)}
-.cmp div{position:relative;transition:background .25s}
-.cmp span{position:absolute;bottom:14%;left:0;right:0;text-align:center;font-weight:800;font-size:14px}
-.cmp span em{font-style:normal;background:rgba(255,255,255,.85);color:#1e1d2b;padding:3px 12px;border-radius:999px}
-.cmp .m.none{background:repeating-linear-gradient(45deg,var(--soft) 0 10px,var(--bg) 10px 20px)!important}
-.cmp .m.none::before{content:"絵の具を\Aタップしてね";white-space:pre;position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;font-weight:700}
-.live{text-align:center;min-height:28px;font-weight:800;color:var(--acc)}
-.live .m{display:inline-block;width:140px;height:8px;border-radius:9px;background:var(--line);vertical-align:2px;margin-left:8px;overflow:hidden}
-.live .m i{display:block;height:100%;background:var(--acc);transition:width .25s}
-.wells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px;background:radial-gradient(circle at 30% 20%,var(--wood),var(--woodd));border-radius:28px;padding:16px 10px 12px}
-.well{display:flex;flex-direction:column;align-items:center;gap:6px}
-.well .add{width:100%;max-width:64px;aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;box-shadow:inset -4px -6px 0 rgba(0,0,0,.14),inset 4px 4px 0 rgba(255,255,255,.35),0 4px 8px -4px rgba(0,0,0,.4);position:relative;transition:transform .12s}
-.well .add:active{transform:scale(.92)}
-.well .add b{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:14px;display:grid;place-items:center;padding:0 6px}
-.well .add b:empty{display:none}
-.well .nm{font-weight:800;font-size:14px;color:#3a2a14}
-.well .sub{width:44px;height:32px;border-radius:999px;background:rgba(255,255,255,.7);color:#3a2a14;font-size:18px;font-weight:800}
-.well .sub:disabled{opacity:.35}
-.tot{text-align:center;margin-top:10px}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
-.pop{animation:pop .25s}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:4px}
+.sc{background:var(--card);border-radius:16px;padding:8px;box-shadow:0 10px 24px -16px rgba(0,0,0,.45),inset 0 0 0 1px var(--line)}
+.sc i{display:block;aspect-ratio:16/10;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:background .15s}
+.sc .lb{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
+.sc b{display:block;font-size:15px;line-height:1.3;font-weight:800}
+.sc .no{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sc.me i.none{background:repeating-linear-gradient(45deg,var(--soft) 0 8px,var(--card) 8px 16px)!important}
+.sc .pc{float:right;color:var(--acc);font-weight:800;font-size:14px}
+.plate{position:relative;width:min(100%,max(230px,calc(100svh - 430px)));aspect-ratio:1;margin:12px auto 0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8);box-shadow:0 18px 36px -20px rgba(0,0,0,.55),inset 0 0 0 10px #f7f8fa,inset 0 0 0 11px rgba(0,0,0,.06)}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:none;cursor:grab}
+.plate::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),transparent 22%)}
+.hint{text-align:center;font-size:13px;color:var(--mute);margin-top:8px;min-height:20px}
 </style>
 <section id="play" hidden>
-  <div class="top"><button id="quit">← やめる</button><span id="rnd"></span><button id="undo">↶ 1滴もどす</button></div>
-  <div class="cmp" id="cmp"><div class="t" id="ct"><span><em>見本</em></span></div><div class="m" id="cm"><span><em>あなた</em></span></div></div>
-  <div class="live" id="live"></div>
-  <div class="wells" id="wells"></div>
-  <div class="tot small" id="tot"></div>
+  <div class="top"><button id="quit">← やめる</button><span id="rnd"></span><button id="undo">↶ もどす</button></div>
+  <div class="pair">
+    <div class="sc"><i id="tsw"></i><div class="lb">見本</div><b id="tnm"></b><div class="no" id="tno"></div></div>
+    <div class="sc me"><i id="msw"></i><div class="lb">あなたの色<span class="pc" id="mpc"></span></div><b id="mnm"></b><div class="no" id="mno"></div></div>
+  </div>
+  <div class="plate"><canvas id="cv" aria-label="混ぜ皿。指でなぞると絵の具が混ざります"></canvas></div>
+  <div class="hint" id="hint"></div>
 </section>
 
 <style>
@@ -118,169 +112,251 @@ h2{font-size:22px;margin:30px 0 12px;line-height:1.2}
 .score .v{font-family:"Dela Gothic One",sans-serif;font-size:clamp(64px,22vw,96px);line-height:1;color:var(--acc)}
 .score .v small{font-size:.35em}
 .score .c{font-size:22px;font-weight:800;margin-top:4px}
-.res .cmp{width:min(80%,280px)}
-.rec{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 10px;align-items:center;background:var(--soft);border-radius:20px;padding:14px 16px;margin-top:16px}
-.rec b{font-size:14px}
-.drops{display:flex;flex-wrap:wrap;gap:4px 10px}
-.drops span{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.facts div{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.facts b{display:block;color:var(--ink);font-size:18px}
+.drops{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+.drops span{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:700;color:var(--ink)}
 .drops i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.note{font-size:13px;color:var(--mute);margin-top:10px}
-.rlist .hist .sw i{width:30px;height:30px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
 </style>
-<section id="res" class="res" hidden>
+<section id="res" hidden>
   <div class="top"><span id="rrnd"></span><span></span></div>
   <div class="score"><div class="v" id="rv"></div><div class="c" id="rc"></div></div>
-  <div class="cmp" id="rcmp"><div class="t"><span><em>見本</em></span></div><div class="m"><span><em>あなた</em></span></div></div>
-  <div class="rec" id="rrec"></div>
-  <p class="note">滴の数が違っても、割合が同じなら同じ色になります。</p>
+  <div class="pair" id="rpair"></div>
+  <div class="facts" id="rfacts"></div>
+  <p class="note">同じ色の名前でも、番号がちがえば100%にはなりません。番号の L は明るさ、C はあざやかさ、h は色合い（角度）です。</p>
 </section>
 
-<section id="end" class="res" hidden>
+<section id="end" hidden>
   <div class="top"><span id="emode"></span><span></span></div>
   <div class="score"><div class="small">5問の平均</div><div class="v" id="ev"></div><div class="c" id="ec"></div></div>
   <h2>ふりかえり</h2>
-  <div class="rlist" id="elist"></div>
+  <div id="elist"></div>
 </section>
 
 </main>
 
 <style>
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:12px;max-width:720px;margin:0 auto;z-index:5}
-.btn{min-height:58px;border-radius:999px;padding:0 22px;font-weight:800;font-size:19px;flex:1;background:var(--acc);color:#fff;box-shadow:0 10px 24px -12px var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--bg) 22%);max-width:720px;margin:0 auto;z-index:5}
+.row{display:flex;gap:12px}
+.btn{min-height:56px;border-radius:999px;padding:0 22px;font-weight:800;font-size:19px;flex:1;background:var(--acc);color:#fff;box-shadow:0 10px 24px -12px var(--acc)}
 .btn:disabled{opacity:.4;box-shadow:none}
 .btn.sub{flex:0 0 auto;background:var(--bg);color:var(--acc);border:2px solid var(--acc);box-shadow:none}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.pal{display:grid;gap:6px;background:radial-gradient(circle at 30% 20%,var(--wood),var(--woodd));border-radius:24px;padding:12px 10px 8px;margin-bottom:10px;box-shadow:0 10px 24px -16px rgba(60,40,10,.6)}
+.well{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.well span.d{width:100%;max-width:48px;aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;box-shadow:inset -3px -5px 0 rgba(0,0,0,.14),inset 3px 3px 0 rgba(255,255,255,.35),0 3px 6px -3px rgba(0,0,0,.4);position:relative;transition:transform .12s}
+.well:active span.d{transform:scale(.9)}
+.well b{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#1e1d2b;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.well b:empty{display:none}
+.well em{font-style:normal;font-weight:800;font-size:12.5px;color:#3a2a14}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 </style>
 <div class="bar" id="bar"></div>
 <div class="toast" id="toast"></div>
 
+<script src="samples.js"></script>
 <script>
 {
-const P={r:{n:'赤',c:'#d1233a'},y:{n:'黄',c:'#f7d117'},b:{n:'青',c:'#1f4fb5'},w:{n:'白',c:'#ffffff'},k:{n:'黒',c:'#222222'}};
-const ALL=['r','y','b','w','k'];
+const P={r:{n:'赤',c:'#d1233a'},y:{n:'黄',c:'#f7d117'},b:{n:'青',c:'#1f4fb5'},w:{n:'白',c:'#ffffff'},k:{n:'黒',c:'#222222'},g:{n:'緑',c:'#2e8b57'},o:{n:'橙',c:'#f08a24'},p:{n:'紫',c:'#7b3fa0'},n:{n:'茶',c:'#8b5a2b'}};
+const ORDER=['r','o','y','g','b','p','n','w','k'];
 const MODES={
-  easy:{n:'やさしい',d:'2色まぜ・ヒントあり',p:['r','y','b','w'],min:2,max:2,live:true},
-  normal:{n:'ふつう',d:'2〜3色まぜ',p:ALL,min:2,max:3,live:false},
-  hard:{n:'むずかしい',d:'3〜4色まぜ',p:ALL,min:3,max:4,live:false}
+  easy:{n:'やさしい',d:'赤・黄・青の3色',p:['r','y','b'],bit:1,live:true},
+  normal:{n:'ふつう',d:'6色（白・黒・緑も）',p:['r','y','b','g','w','k'],bit:2,live:false},
+  hard:{n:'むずかしい',d:'9色（橙・紫・茶も）',p:['r','o','y','g','b','p','n','w','k'],bit:4,live:false}
 };
 const KEY='iromaze-v1',ROUNDS=5;
 let store={mode:'easy',best:{},hist:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
-/* color math: weighted geometric mean of linear reflectance (subtractive-like) */
-const toLin=h=>[1,3,5].map(i=>{const s=parseInt(h.slice(i,i+2),16)/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4});
-const toHex=l=>'#'+l.map(v=>{v=Math.min(1,Math.max(0,v));const s=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(s*255).toString(16).padStart(2,'0')}).join('');
-const LIN={};for(const k of ALL)LIN[k]=toLin(P[k].c);
-function mixLin(d){let t=0;for(const k in d)t+=d[k];if(!t)return null;
-  return [0,1,2].map(i=>{let s=0;for(const k in d)if(d[k])s+=d[k]/t*Math.log(Math.max(LIN[k][i],.003));return Math.exp(s)})}
-const mixHex=d=>{const l=mixLin(d);return l?toHex(l):null};
-function oklab([r,g,b]){const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+/* ---------- color math ---------- */
+const s2l=s=>s<=.04045?s/12.92:((s+.055)/1.055)**2.4;
+const l2s=v=>{v=Math.min(1,Math.max(0,v));return v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055};
+const hexLin=h=>[1,3,5].map(i=>s2l(parseInt(h.slice(i,i+2),16)/255));
+const linHex=l=>'#'+l.map(v=>Math.round(l2s(v)*255).toString(16).padStart(2,'0')).join('');
+const LOGP={};for(const k in P)LOGP[k]=hexLin(P[k].c).map(v=>Math.log(Math.max(v,.003)));
+function oklab([r,g,b]){r=Math.max(0,r);g=Math.max(0,g);b=Math.max(0,b);const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
   return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.8086757660*s]}
-function scoreOf(a,b){if(!b)return 0;const x=oklab(a),y=oklab(b);const d=Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);return Math.max(0,Math.round(100-d*260))}
+function okLin([L,a,b]){const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]}
+function lchLin(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180),fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,f=t=>t**3>.008856?t**3:(t-16/116)/7.787;
+  const X=.95047*f(fx),Y=f(fy),Z=1.08883*f(fz);return[3.2404542*X-1.5371385*Y-.4985314*Z,-.969266*X+1.8760108*Y+.041556*Z,.0556434*X-.2040259*Y+1.0572252*Z]}
+function linLch([r,g,b]){const X=(.4124564*r+.3575761*g+.1804375*b)/.95047,Y=.2126729*r+.7151522*g+.072175*b,Z=(.0193339*r+.119192*g+.9503041*b)/1.08883,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  const L=116*f(Y)-16,a=500*(f(X)-f(Y)),bb=200*(f(Y)-f(Z));let h=Math.atan2(bb,a)*180/Math.PI;if(h<0)h+=360;return[L,Math.hypot(a,bb),h]}
+const scoreOf=(a,b)=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);return Math.max(0,Math.round(100-d*260))};
 const comment=s=>s>=96?'ぴったり！':s>=88?'おしい！':s>=75?'いい感じ':s>=55?'もう少し':'ざんねん…';
 
-const rnd=n=>Math.floor(Math.random()*n);
-function makeTarget(m){
-  for(let tries=0;tries<50;tries++){
-    const pool=[...m.p].sort(()=>Math.random()-.5);
-    const n=m.min+rnd(m.max-m.min+1);
-    const keys=pool.slice(0,n);
-    if(keys.length===2&&keys.includes('w')&&keys.includes('k')&&tries<40)continue;
-    const d={};for(const k of keys)d[k]=k==='k'?1:1+rnd(4);
-    if(keys.includes('k')&&keys.length>1)for(const k of keys)if(k!=='k')d[k]=Math.max(d[k],2);
-    const lin=mixLin(d);const L=oklab(lin)[0];
-    if(L<.28&&tries<45)continue;
-    return{d,hex:toHex(lin),lin};
-  }
+/* ---------- names & numbers (JIS 系統色名にならった目安) ---------- */
+const HUES=[[15,'赤紫'],[50,'赤'],[75,'黄赤'],[100,'黄'],[130,'黄緑'],[170,'緑'],[230,'青緑'],[285,'青'],[305,'青紫'],[330,'紫'],[361,'赤紫']];
+function colorName(L,C,h){
+  if(C<4)return L>=92?'白':L>=70?'明るい灰色':L>=40?'灰色':L>=20?'暗い灰色':'黒';
+  const hn=HUES.find(x=>h<x[0])[1];
+  let t;
+  if(C<12)t=L>=88?'ごくうすい':L>=70?'明るい灰みの':L>=40?'灰みの':'暗い灰みの';
+  else if(C<25)t=L>=85?'うすい':L>=65?'やわらかい':L>=45?'くすんだ':L>=25?'暗い灰みの':'ごく暗い';
+  else if(C<45)t=L>=80?'浅い':L>=60?'やわらかい':L>=45?'つよい':L>=25?'暗い':'ごく暗い';
+  else t=L>=70?'明るい':L>=45?'あざやかな':L>=25?'こい':'暗い';
+  return t+hn;
 }
+const G=SAMPLE_GRID;
+const fmtNo=(L,C,h)=>`L${L}・C${C}・h${C?h:0}`;
+function snapLch([L,C,h]){L=Math.min(94,Math.max(4,G.L0+Math.round((L-G.L0)/G.Ls)*G.Ls));C=Math.max(0,Math.round(C/G.Cs)*G.Cs);h=(Math.round(h/G.hs)*G.hs)%360;return[L,C,h]}
 
+/* ---------- sample data ---------- */
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AI={};[...A].forEach((c,i)=>AI[c]=i);
+const NS=SAMPLE_DATA.length/4;
+function sampleAt(i){const o=i*4;let v=((AI[SAMPLE_DATA[o]]*64+AI[SAMPLE_DATA[o+1]])*64+AI[SAMPLE_DATA[o+2]])*64+AI[SAMPLE_DATA[o+3]];
+  const mask=v&7;v>>=3;const hi=v%72;v=Math.floor(v/72);const ci=v%64,li=Math.floor(v/64);
+  const L=G.L0+li*G.Ls,C=ci*G.Cs,h=hi*G.hs,lin=lchLin(L,C,h);return{L,C,h,mask,lin,lab:oklab(lin),hex:linHex(lin),name:colorName(L,C,h),no:fmtNo(L,C,h)}}
+const POOL={};for(const k in MODES)POOL[k]=[];
+for(let i=0;i<NS;i++){const o=i*4,m=AI[SAMPLE_DATA[o+3]]&7;for(const k in MODES)if(m&MODES[k].bit)POOL[k].push(i)}
+
+/* ---------- ui helpers ---------- */
 const $=id=>document.getElementById(id);
 const views=['home','play','res','end'];
-const show=v=>{for(const x of views)$(x).hidden=x!==v;scrollTo(0,0)};
+const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('playing',v==='play');scrollTo(0,0)};
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1600)};
-const bar=(html)=>{$('bar').innerHTML=html};
-const dropsHtml=d=>{const ks=ALL.filter(k=>d[k]);return ks.length?ks.map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${d[k]}</span>`).join(''):'<span class="mute">なし</span>'};
+const bar=html=>{$('bar').innerHTML=html};
+const nf=n=>n.toLocaleString('ja-JP');
+const dropsHtml=d=>{const ks=ORDER.filter(k=>d[k]);return ks.length?ks.map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${d[k]}</span>`).join(''):'<span class="mute">なし</span>'};
 const fmtDate=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 
-/* home */
+/* ---------- home ---------- */
 function renderHome(){
-  $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" class="${store.mode===k?'on':''}" aria-pressed="${store.mode===k}">${m.n}<small>${m.d}</small></button>`).join('');
+  $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" class="${store.mode===k?'on':''}" aria-pressed="${store.mode===k}">${m.n}<small>${m.d}<br>お題 ${nf(POOL[k].length)}色</small></button>`).join('');
   $('best').innerHTML=Object.entries(MODES).map(([k,m])=>`<div><span class="small">${m.n}</span><b>${store.best[k]??'–'}</b></div>`).join('');
   $('hist').innerHTML=store.hist.length?store.hist.slice(0,6).map(h=>`<div class="hist"><div class="sw">${h.t.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div class="d"><b>${MODES[h.m]?.n??''}</b>${fmtDate(h.at)}</div><div class="s">${h.s}</div></div>`).join(''):'<div class="empty">まだ記録はありません</div>';
-  bar('<button class="btn" id="start">スタート</button>');
+  bar('<div class="row"><button class="btn" id="start">スタート</button></div>');
   $('start').onclick=startGame;
 }
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.mode=b.dataset.m;save();renderHome()};
 
-/* game */
-let G=null;
+/* ---------- mixing plate ---------- */
+const N=72,cv=$('cv'),ctx=cv.getContext('2d'),off=document.createElement('canvas');off.width=off.height=N;const octx=off.getContext('2d'),img=octx.createImageData(N,N);
+const IN=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-N/2+.5,dy=y-N/2+.5;IN[y*N+x]=dx*dx+dy*dy<(N/2-3.5)**2?1:0}
+let K=0,keys=[],amt=null,hist=[],drops={},dropN=0;
+function resetPlate(){keys=MODES[Game.mode].p;K=keys.length;amt=new Float32Array(N*N*K);hist=[];drops={};dropN=0}
+const snap=()=>{hist.push({a:amt.slice(),d:{...drops},n:dropN});if(hist.length>40)hist.shift()};
+function deposit(ki){
+  snap();
+  const ang=dropN*2.399,rad=N*(.1+.16*((dropN*.37)%1));
+  const cx=N/2+Math.cos(ang)*rad,cy=N/2+Math.sin(ang)*rad,R=6.5;
+  for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){
+    if(x<0||y<0||x>=N||y>=N||!IN[y*N+x])continue;const d=Math.hypot(x-cx,y-cy);if(d>R)continue;
+    amt[(y*N+x)*K+ki]+=d<R-1.5?1:(R-d)/1.5}
+  dropN++;
+}
+function sampleCell(x,y,k){x=Math.min(N-1,Math.max(0,x));y=Math.min(N-1,Math.max(0,y));const x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(N-1,x0+1),y1=Math.min(N-1,y0+1),fx=x-x0,fy=y-y0;
+  return(amt[(y0*N+x0)*K+k]*(1-fx)+amt[(y0*N+x1)*K+k]*fx)*(1-fy)+(amt[(y1*N+x0)*K+k]*(1-fx)+amt[(y1*N+x1)*K+k]*fx)*fy}
+const tot=(arr,i)=>{let t=0;for(let k=0;k<K;k++)t+=arr[i*K+k];return t};
+function stir(px,py,dx,dy){
+  const R=9,src=amt.slice(),out=amt;
+  amt=src;
+  for(let y=Math.floor(py-R);y<=py+R;y++)for(let x=Math.floor(px-R);x<=px+R;x++){
+    if(x<0||y<0||x>=N||y>=N||!IN[y*N+x])continue;const d=Math.hypot(x-px,y-py);if(d>R)continue;
+    const w=Math.min(1,(1-d/R)*1.3),i=(y*N+x)*K;
+    for(let k=0;k<K;k++)out[i+k]=src[i+k]*(1-w)+sampleCell(x-dx,y-dy,k)*w;
+  }
+  amt=out;
+  // ナイフで練るように、絵の具がのっている所の色の割合を平均に近づける（厚みはそのまま）
+  const mean=new Float32Array(K);let n=0;
+  for(let y=Math.floor(py-R);y<=py+R;y++)for(let x=Math.floor(px-R);x<=px+R;x++){
+    if(x<0||y<0||x>=N||y>=N||!IN[y*N+x]||Math.hypot(x-px,y-py)>R)continue;const c=y*N+x,t=tot(amt,c);if(t<.05)continue;
+    for(let k=0;k<K;k++)mean[k]+=amt[c*K+k]/t;n++}
+  if(!n)return;for(let k=0;k<K;k++)mean[k]/=n;
+  for(let y=Math.floor(py-R);y<=py+R;y++)for(let x=Math.floor(px-R);x<=px+R;x++){
+    if(x<0||y<0||x>=N||y>=N||!IN[y*N+x])continue;const d=Math.hypot(x-px,y-py);if(d>R)continue;
+    const c=y*N+x,t=tot(amt,c);if(t<.05)continue;const w=.25*(1-d/R);
+    for(let k=0;k<K;k++){const cp=amt[c*K+k]/t;amt[c*K+k]=(cp+(mean[k]-cp)*w)*t}}
+}
+function cellLin(i){let t=0;for(let k=0;k<K;k++)t+=amt[i*K+k];if(t<.03)return null;const c=[0,0,0];
+  for(let k=0;k<K;k++){const a=amt[i*K+k];if(!a)continue;const w=a/t,lp=LOGP[keys[k]];c[0]+=w*lp[0];c[1]+=w*lp[1];c[2]+=w*lp[2]}
+  return{t,lin:c.map(Math.exp)}}
+let mixState=null;
+function render(){
+  const d=img.data;let W=0,acc=[0,0,0];const labs=[];
+  for(let i=0;i<N*N;i++){const o=i*4;const c=IN[i]?cellLin(i):null;
+    if(!c){d[o+3]=0;continue}
+    const al=Math.min(1,c.t/.12);d[o]=Math.round(l2s(c.lin[0])*255);d[o+1]=Math.round(l2s(c.lin[1])*255);d[o+2]=Math.round(l2s(c.lin[2])*255);d[o+3]=Math.round(al*255);
+    const lb=oklab(c.lin),w=Math.min(c.t,1);W+=w;acc[0]+=lb[0]*w;acc[1]+=lb[1]*w;acc[2]+=lb[2]*w;labs.push([lb,w])}
+  octx.putImageData(img,0,0);
+  const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),S=Math.round(r.width*dpr);
+  if(cv.width!==S){cv.width=cv.height=S}
+  ctx.clearRect(0,0,S,S);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(off,0,0,S,S);
+  if(!W){mixState=null;return}
+  const m=acc.map(v=>v/W);let sd=0;for(const [lb,w] of labs)sd+=Math.hypot(lb[0]-m[0],lb[1]-m[1],lb[2]-m[2])*w;sd/=W;
+  const lin=okLin(m),lch=snapLch(linLch(lin));
+  mixState={lab:m,lin,hex:linHex(lin),lch,even:Math.max(0,Math.round(100-sd*400))};
+}
+function updateMine(){
+  render();
+  const s=mixState,sw=$('msw');sw.classList.toggle('none',!s);sw.style.background=s?s.hex:'';
+  $('mnm').textContent=s?colorName(...s.lch):'まだ空っぽ';
+  $('mno').textContent=s?fmtNo(...s.lch):'—';
+  $('mpc').textContent=s&&MODES[Game.mode].live?scoreOf(Game.target.lab,s.lab)+'%':'';
+  for(const b of document.querySelectorAll('.well'))b.querySelector('b').textContent=drops[b.dataset.k]||'';
+  $('undo').disabled=!hist.length;$('done').disabled=!s;
+  $('hint').textContent=!s?'パレットの絵の具をタップすると、皿に落ちます':s.even<85?`指でぐるぐるかき混ぜよう（まざり具合 ${s.even}%）`:`よく混ざっています（まざり具合 ${s.even}%）`;
+}
+let drag=null,raf=0;
+const toGrid=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N]};
+cv.addEventListener('pointerdown',e=>{if(!amt)return;cv.setPointerCapture(e.pointerId);drag=toGrid(e);snap()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toGrid(e),dx=p[0]-drag[0],dy=p[1]-drag[1],L=Math.hypot(dx,dy);if(L<.6)return;
+  const steps=Math.ceil(L/1.5);for(let s=1;s<=steps;s++)stir(drag[0]+dx*s/steps,drag[1]+dy*s/steps,dx/steps,dy/steps);drag=p;
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;updateMine()})});
+const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+addEventListener('resize',()=>{if(!$('play').hidden)render()});
+
+/* ---------- game ---------- */
+let Game=null;
 function startGame(){
-  const m=MODES[store.mode];
-  G={mode:store.mode,i:0,rounds:[],targets:Array.from({length:ROUNDS},()=>makeTarget(m))};
-  startRound();
+  const pool=POOL[store.mode],used=new Set(),targets=[];
+  while(targets.length<ROUNDS){const i=pool[Math.floor(Math.random()*pool.length)];if(used.has(i))continue;used.add(i);targets.push(sampleAt(i))}
+  Game={mode:store.mode,i:0,rounds:[],targets};startRound();
 }
 function startRound(){
-  G.drops={};G.stack=[];
-  const m=MODES[G.mode];
-  $('wells').innerHTML=m.p.map(k=>`<div class="well"><button class="add" data-k="${k}" style="background:${P[k].c}" aria-label="${P[k].n}を1滴たす"><b></b></button><span class="nm">${P[k].n}</span><button class="sub" data-s="${k}" aria-label="${P[k].n}を1滴へらす">−</button></div>`).join('');
-  $('wells').style.gridTemplateColumns=`repeat(${m.p.length},minmax(0,1fr))`;
-  $('ct').style.background=G.targets[G.i].hex;
-  $('rnd').textContent=`${G.i+1} / ${ROUNDS}`;
+  Game.target=Game.targets[Game.i];resetPlate();
+  const T=Game.target,m=MODES[Game.mode];
+  $('tsw').style.background=T.hex;$('tnm').textContent=T.name;$('tno').textContent=T.no;
+  $('rnd').textContent=`${Game.i+1} / ${ROUNDS}`;
   show('play');
-  bar('<button class="btn sub" id="clr">ぜんぶ洗う</button><button class="btn" id="done">できた！</button>');
-  $('clr').onclick=()=>{G.drops={};G.stack=[];renderMix()};
+  bar(`<div class="pal" style="grid-template-columns:repeat(${m.p.length},minmax(0,1fr))">${m.p.map((k,i)=>`<button class="well" data-k="${k}" data-i="${i}" aria-label="${P[k].n}を1滴落とす"><span class="d" style="background:${P[k].c}"><b></b></span><em>${P[k].n}</em></button>`).join('')}</div><div class="row"><button class="btn sub" id="clr">洗う</button><button class="btn" id="done">できた！</button></div>`);
+  $('bar').querySelector('.pal').onclick=e=>{const w=e.target.closest('.well');if(!w)return;const k=w.dataset.k;
+    if((drops[k]||0)>=30)return toast('1色30滴までです');deposit(+w.dataset.i);drops[k]=(drops[k]||0)+1;updateMine()};
+  $('clr').onclick=()=>{if(!dropN)return;snap();amt.fill(0);drops={};dropN=0;updateMine();toast('皿を洗いました')};
   $('done').onclick=finishRound;
-  renderMix();
+  requestAnimationFrame(updateMine);
 }
-function renderMix(){
-  const hex=mixHex(G.drops),cm=$('cm');
-  cm.classList.toggle('none',!hex);cm.style.background=hex||'';
-  let t=0;for(const k in G.drops)t+=G.drops[k];
-  for(const b of $('wells').querySelectorAll('.add'))b.querySelector('b').textContent=G.drops[b.dataset.k]||'';
-  for(const b of $('wells').querySelectorAll('.sub'))b.disabled=!G.drops[b.dataset.s];
-  $('tot').textContent=t?`ぜんぶで ${t} 滴`:'';
-  $('undo').disabled=!G.stack.length;
-  $('done').disabled=!t;
-  const live=MODES[G.mode].live;
-  if(live&&hex){const s=scoreOf(G.targets[G.i].lin,mixLin(G.drops));$('live').innerHTML=`にている度 ${s}%<span class="m"><i style="width:${s}%"></i></span>`}
-  else $('live').innerHTML=live?'<span class="small">ヒント：にている度が出ます</span>':'';
-}
-$('wells').onclick=e=>{
-  const a=e.target.closest('.add'),s=e.target.closest('.sub');
-  if(a){const k=a.dataset.k;if((G.drops[k]||0)>=30)return toast('1色30滴までです');G.drops[k]=(G.drops[k]||0)+1;G.stack.push(k);
-    const cm=$('cmp');cm.classList.remove('pop');void cm.offsetWidth;cm.classList.add('pop');renderMix()}
-  else if(s){const k=s.dataset.s;if(!G.drops[k])return;G.drops[k]--;const i=G.stack.lastIndexOf(k);if(i>=0)G.stack.splice(i,1);renderMix()}
-};
-$('undo').onclick=()=>{const k=G.stack.pop();if(k){G.drops[k]--;renderMix()}};
-$('quit').onclick=()=>{G=null;show('home');renderHome()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;amt=h.a;drops=h.d;dropN=h.n;updateMine()};
+$('quit').onclick=()=>{Game=null;show('home');renderHome()};
 
+const card=(lb,hex,name,no)=>`<div class="sc"><i style="background:${hex}"></i><div class="lb">${lb}</div><b>${name}</b><div class="no">${no}</div></div>`;
 function finishRound(){
-  const T=G.targets[G.i],mine={...G.drops},hex=mixHex(mine),s=scoreOf(T.lin,mixLin(mine));
-  G.rounds.push({t:T.hex,td:T.d,m:hex,md:mine,s});
-  $('rrnd').textContent=`${G.i+1} / ${ROUNDS} 問目`;
-  $('rv').innerHTML=`${s}<small>点</small>`;$('rc').textContent=comment(s);
-  const rc=$('rcmp').children;rc[0].style.background=T.hex;rc[1].style.background=hex;
-  $('rrec').innerHTML=`<b>見本のレシピ</b><div class="drops">${dropsHtml(T.d)}</div><b>あなた</b><div class="drops">${dropsHtml(mine)}</div>`;
+  render();const T=Game.target,s=mixState;if(!s)return;
+  const sc=scoreOf(T.lab,s.lab),mine={hex:s.hex,name:colorName(...s.lch),no:fmtNo(...s.lch),d:{...drops},even:s.even};
+  Game.rounds.push({t:T.hex,tn:T.name,tno:T.no,m:mine.hex,mn:mine.name,mno:mine.no,s:sc});
+  $('rrnd').textContent=`${Game.i+1} / ${ROUNDS} 問目`;
+  $('rv').innerHTML=`${sc}<small>%</small>`;$('rc').textContent=comment(sc)+(T.name===mine.name&&sc<100?'　色の名前は同じ！':'');
+  $('rpair').innerHTML=card('見本',T.hex,T.name,T.no)+card('あなたの色',mine.hex,mine.name,mine.no);
+  $('rfacts').innerHTML=`<div>まざり具合<b>${mine.even}%</b></div><div>使った絵の具<div class="drops">${dropsHtml(mine.d)}</div></div>`;
   show('res');
-  const last=G.i===ROUNDS-1;
-  bar(`<button class="btn" id="next">${last?'結果を見る':'次の色へ'}</button>`);
-  $('next').onclick=()=>{if(last)finishGame();else{G.i++;startRound()}};
+  const last=Game.i===ROUNDS-1;
+  bar(`<div class="row"><button class="btn" id="next">${last?'結果を見る':'次の色へ'}</button></div>`);
+  $('next').onclick=()=>{if(last)finishGame();else{Game.i++;startRound()}};
 }
 function finishGame(){
-  const avg=Math.round(G.rounds.reduce((a,r)=>a+r.s,0)/ROUNDS);
-  const prev=store.best[G.mode];const isBest=prev==null||avg>prev;
-  if(isBest)store.best[G.mode]=avg;
-  store.hist.unshift({m:G.mode,at:Date.now(),s:avg,t:G.rounds.map(r=>r.t)});store.hist=store.hist.slice(0,20);save();
-  $('emode').textContent=MODES[G.mode].n;
-  $('ev').innerHTML=`${avg}<small>点</small>`;
-  $('ec').textContent=isBest?'ベスト更新！':comment(avg);
-  $('elist').innerHTML=G.rounds.map((r,i)=>`<div class="hist"><div class="sw"><i style="background:${r.t}" title="見本"></i><i style="background:${r.m}" title="あなた"></i></div><div class="d"><b>${i+1}問目　${comment(r.s)}</b><div class="drops">${dropsHtml(r.td)}</div></div><div class="s">${r.s}</div></div>`).join('');
+  const avg=Math.round(Game.rounds.reduce((a,r)=>a+r.s,0)/ROUNDS);
+  const prev=store.best[Game.mode];const isBest=prev==null||avg>prev;
+  if(isBest)store.best[Game.mode]=avg;
+  store.hist.unshift({m:Game.mode,at:Date.now(),s:avg,t:Game.rounds.map(r=>r.t)});store.hist=store.hist.slice(0,20);save();
+  $('emode').textContent=MODES[Game.mode].n;
+  $('ev').innerHTML=`${avg}<small>%</small>`;$('ec').textContent=isBest?'ベスト更新！':comment(avg);
+  $('elist').innerHTML=Game.rounds.map((r,i)=>`<div class="hist"><div class="sw"><i style="background:${r.t}" title="見本"></i><i style="background:${r.m}" title="あなた"></i></div><div class="d"><b>${i+1}問目　${r.tn}</b>見本 ${r.tno}<br>あなた ${r.mno}</div><div class="s">${r.s}</div></div>`).join('');
   show('end');
-  bar('<button class="btn sub" id="home2">ホーム</button><button class="btn" id="again">もう一回</button>');
-  $('home2').onclick=()=>{show('home');renderHome()};
-  $('again').onclick=startGame;
+  bar('<div class="row"><button class="btn sub" id="home2">ホーム</button><button class="btn" id="again">もう一回</button></div>');
+  $('home2').onclick=()=>{show('home');renderHome()};$('again').onclick=startGame;
   if(isBest)toast('ベストスコアを更新しました');
 }
 
