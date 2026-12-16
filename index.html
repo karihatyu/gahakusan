@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>画伯さん</title>
-<meta name="claude:search" content="見本の色を見ながら、木のパレットの9色の絵の具を混ぜ皿に落とし、筆でかき混ぜて同じ色をつくるスマホ向けの色合わせゲーム。おまかせで混ぜる機能や、へらですくって半分捨てる機能があり、27,576色の番号つき色見本から1色ずつ出題して何％合っているかを採点します。30個の実績で筆・背景・皿のアイテムが解除される、木目と淡い色のやさしい画面です。">
+<meta name="claude:search" content="見本の色を見ながら、木のパレットの9色の絵の具を混ぜ皿に落とし、筆でかき混ぜて同じ色をつくるスマホ向けの色合わせゲーム。おまかせで混ぜる機能や、へらですくって半分捨てる機能があり、27,546色の番号つき色見本から1色ずつ出題して何％合っているかを採点します。30個の実績で筆・背景・皿のアイテムが解除される、木目と淡い色のやさしい画面です。">
 <meta name="theme-color" content="#ecdcc2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="画伯さん">
@@ -394,7 +394,7 @@ const SPOT=[[30,30],[44,30],[58,30],[72,30],[86,30],[36,66],[51,66],[66,66],[81,
 /* ---------- 保存 ---------- */
 const KEY='iromaze-v1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-store.ach=store.ach||{};store.pending=store.pending||[];store.dex=store.dex||[];store.equip=Object.assign({brush:'wood',bg:'wood',plate:'white',pal:'wood'},store.equip);
+store.ach=store.ach||{};store.pending=store.pending||[];store.dex=store.dex||[];const needMig=store.dex.length&&!store.v2;store.equip=Object.assign({brush:'wood',bg:'wood',plate:'white',pal:'wood'},store.equip);
 if(store.equip.bg==='plain')store.equip.bg='wood';
 store.stats=Object.assign({games:0,rounds:0,streak90:0,streak85:0,bestStreak:0,autoUses:0},store.stats);
 if(store.top==null&&store.best){const v=Object.values(store.best).filter(x=>x!=null);if(v.length)store.top=Math.max(...v)}
@@ -429,16 +429,16 @@ function colorName(L,C,h){
   return t+hn;
 }
 /* ---------- 色見本（1から通し番号） ---------- */
-const G=SAMPLE_GRID,A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AI={};[...A].forEach((c,i)=>AI[c]=i);
-const LIST=[];
-for(let i=0,n=SAMPLE_DATA.length/4;i<n;i++){const o=i*4;let v=((AI[SAMPLE_DATA[o]]*64+AI[SAMPLE_DATA[o+1]])*64+AI[SAMPLE_DATA[o+2]])*64+AI[SAMPLE_DATA[o+3]];
-  if(!(v&4))continue;v>>=3;const hi=v%72;v=Math.floor(v/72);LIST.push([G.L0+Math.floor(v/64)*G.Ls,(v%64)*G.Cs,hi*G.hs])}
-const TOTAL=LIST.length;
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AI={};[...A].forEach((c,i)=>AI[c]=i);
+/* お題：9色を混ぜて必ず作れるレシピ。番号は色合いの順 */
+const TOTAL=RECIPES.length/5;
+function recipeOf(i){let x=0;for(let j=0;j<5;j++)x=x*64+AI[RECIPES[i*5+j]];const d={};for(let k=K-1;k>=0;k--){const v=x%7;x=Math.floor(x/7);if(v)d[KEYS[k]]=v}return d}
+function linOf(d){let t=0;for(const k in d)t+=d[k];const c=[0,0,0];KEYS.forEach((k,i)=>{const w=(d[k]||0)/t;if(w){c[0]+=w*LOGP[i][0];c[1]+=w*LOGP[i][1];c[2]+=w*LOGP[i][2]}});return c.map(Math.exp)}
 const nameOf=i=>{const j=AI[NAME_IDX[i*2]]*64+AI[NAME_IDX[i*2+1]];return COLOR_NAMES[j]};
-const sample=i=>{const [L,C,h]=LIST[i],lin=lchLin(L,C,h),nm=nameOf(i);return{no:i+1,L,C,lin,lab:oklab(...lin),hex:linHex(lin),name:nm[0],yomi:nm[1]}};
+const sample=i=>{const rc=recipeOf(i),lin=linOf(rc),lab=oklab(...lin),nm=nameOf(i);return{no:i+1,rc,L:lab[0]*100,C:Math.hypot(lab[1],lab[2])*100,lin,lab,hex:linHex(lin),name:nm[0],yomi:nm[1]}};
 const nameHtml=s=>`${s.name}${s.yomi?`<span class="rd">（${s.yomi}）</span>`:''}`;
 let LABS=null;
-function nearest(lab){if(!LABS){LABS=new Float32Array(TOTAL*3);for(let i=0;i<TOTAL;i++){const l=oklab(...lchLin(...LIST[i]));LABS[i*3]=l[0];LABS[i*3+1]=l[1];LABS[i*3+2]=l[2]}}
+function nearest(lab){if(!LABS){LABS=new Float32Array(TOTAL*3);for(let i=0;i<TOTAL;i++){const l=oklab(...linOf(recipeOf(i)));LABS[i*3]=l[0];LABS[i*3+1]=l[1];LABS[i*3+2]=l[2]}}
   let bi=0,bd=1e9;for(let i=0;i<TOTAL;i++){const a=LABS[i*3]-lab[0],b=LABS[i*3+1]-lab[1],c=LABS[i*3+2]-lab[2],d=a*a+b*b+c*c;if(d<bd){bd=d;bi=i}}return sample(bi)}
 const noTxt=n=>'No.'+n.toLocaleString('ja-JP');
 
@@ -570,21 +570,23 @@ const N=160,BR=16,cv=$('cv'),ctx=cv.getContext('2d'),off=document.createElement(
 const octx=off.getContext('2d'),img=octx.createImageData(N,N);
 const IN=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-N/2+.5,dy=y-N/2+.5;IN[y*N+x]=dx*dx+dy*dy<(N/2-2)**2?1:0}
 const amt=new Float32Array(N*N*K),tex=new Float32Array(N*N),S0=new Float32Array(N*N*5),S1=new Float32Array(N*N*5);
-let drops={},dropN=0,total=0,dirty=false,stain=null,R0={},anim=null;
+const tk=new Float64Array(K);let drops={},dropN=0,dirty=false,stain=null,R0={},anim=null;
 const DROP=(()=>{const R=N*.085;let s=0;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const d=Math.hypot(x,y);if(d<=R)s+=d<R-2?1:(R-d)/2}return s})();
-function resetPlate(){amt.fill(0);tex.fill(0);drops={};dropN=0;total=0;stain=null}
+function resetPlate(){amt.fill(0);tex.fill(0);tk.fill(0);drops={};dropN=0;stain=null}
 const tAt=c=>{let t=0;for(let k=0;k<K;k++)t+=amt[c*K+k];return t};
 function deposit(ki){
   const ang=dropN*2.399,rad=N*(.08+.17*((dropN*.37)%1));
   const cx=N/2+Math.cos(ang)*rad,cy=N/2+Math.sin(ang)*rad,R=N*.085;
   for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){
     if(x<0||y<0||x>=N||y>=N||!IN[y*N+x])continue;const d=Math.hypot(x-cx,y-cy);if(d>R)continue;
-    const a=d<R-2?1:(R-d)/2;amt[(y*N+x)*K+ki]+=a;total+=a;tex[y*N+x]+=.25*(1-(d/R)**2)}
+    const a=d<R-2?1:(R-d)/2;amt[(y*N+x)*K+ki]+=a;tk[ki]+=a;tex[y*N+x]+=.25*(1-(d/R)**2)}
   dropN++;dirty=true;
 }
 function conserve(){
-  let s=0;for(let c=0;c<N*N;c++){const t=tAt(c);if(t>0&&t<.015){for(let k=0;k<K;k++)amt[c*K+k]=0;tex[c]=0}else s+=t}
-  if(s>0&&total>0){const f=total/s;if(Math.abs(f-1)>1e-4)for(let i=0;i<amt.length;i++)amt[i]*=f}
+  // 絵の具は色ごとに量が変わらないようにする（混ぜても割合がずれない）
+  const sk=new Float64Array(K);for(let c=0;c<N*N;c++){const t=tAt(c);if(t>0&&t<.015){for(let k=0;k<K;k++)amt[c*K+k]=0;tex[c]=0}else for(let k=0;k<K;k++)sk[k]+=amt[c*K+k]}
+  const f=new Float64Array(K);let need=false;for(let k=0;k<K;k++){f[k]=sk[k]>0?tk[k]/sk[k]:1;if(Math.abs(f[k]-1)>1e-6)need=true}
+  if(need)for(let c=0;c<N*N;c++)for(let k=0;k<K;k++)amt[c*K+k]*=f[k];
 }
 function stir(px,py,dx,dy,kn=.16){
   const R=BR,m=Math.ceil(Math.hypot(dx,dy))+2,x0=Math.max(0,Math.floor(px-R-m)),x1=Math.min(N-1,Math.ceil(px+R+m)),y0=Math.max(0,Math.floor(py-R-m)),y1=Math.min(N-1,Math.ceil(py+R+m)),W=x1-x0+1,H=y1-y0+1;
@@ -599,7 +601,7 @@ function stir(px,py,dx,dy,kn=.16){
     const i00=ay*W+ax,i10=ay*W+bx,i01=by*W+ax,i11=by*W+bx,w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
     for(let k=0;k<K;k++)amt[c*K+k]=amt[c*K+k]*(1-w)+(la[i00*K+k]*w00+la[i10*K+k]*w10+la[i01*K+k]*w01+la[i11*K+k]*w11)*w;
     tex[c]=(tex[c]*(1-w)+(lt[i00]*w00+lt[i10]*w10+lt[i01]*w01+lt[i11]*w11)*w)*.996;
-    const t=tAt(c);if(t>.02){for(let k=0;k<K;k++)mean[k]+=amt[c*K+k]/t;n++}
+    const t=tAt(c);if(t>.02){for(let k=0;k<K;k++)mean[k]+=amt[c*K+k];n+=t}
   }
   if(!n)return;for(let k=0;k<K;k++)mean[k]/=n;
   for(let y=Math.max(0,Math.floor(py-R));y<=Math.min(N-1,py+R);y++)for(let x=Math.max(0,Math.floor(px-R));x<=Math.min(N-1,px+R);x++){
@@ -699,7 +701,7 @@ function paintInfo(){let cx=0,cy=0,s=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   if(!s)return null;cx/=s;cy/=s;let r2=0,n=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tAt(y*N+x);if(t>.02){r2+=((x-cx)**2+(y-cy)**2)*t;n+=t}}
   return{cx,cy,r:Math.sqrt(r2/n)*1.45}}
 function blendAll(w){if(w<=0)return;const mean=new Float32Array(K);let n=0;
-  for(let c=0;c<N*N;c++){const t=tAt(c);if(t<.02)continue;for(let k=0;k<K;k++)mean[k]+=amt[c*K+k]/t;n++}
+  for(let c=0;c<N*N;c++){const t=tAt(c);if(t<.02)continue;for(let k=0;k<K;k++)mean[k]+=amt[c*K+k];n+=t}
   if(!n)return;for(let k=0;k<K;k++)mean[k]/=n;
   for(let c=0;c<N*N;c++){const t=tAt(c);if(t<.02)continue;for(let k=0;k<K;k++){const cp=amt[c*K+k]/t;amt[c*K+k]=(cp+(mean[k]-cp)*w)*t}}}
 function startAuto(){if(anim||!mix)return;const pi=paintInfo();if(!pi)return;
@@ -728,7 +730,7 @@ function stepAnim(now){
     if(f>=1){
       const after=new Float32Array(K);for(let c=0;c<N*N;c++)for(let k=0;k<K;k++)after[k]+=amt[c*K+k];
       KEYS.forEach((k,i)=>{if(!drops[k])return;if(after[i]>1e-6){const f=A.before[i]/2/after[i];for(let c=0;c<N*N;c++)amt[c*K+i]*=f;drops[k]/=2}else drops[k]=0});
-      total=0;for(let i=0;i<amt.length;i++)total+=amt[i];conserve();anim=null;knife=null;setBusy(false);dirty=true;
+      tk.fill(0);for(let c=0;c<N*N;c++)for(let k=0;k<K;k++)tk[k]+=amt[c*K+k];conserve();anim=null;knife=null;setBusy(false);dirty=true;
       R0.half++;unlock('half');if(R0.half>=5)unlock('half5');toast('へらで半分すくって捨てました')}
   }
 }
@@ -775,10 +777,14 @@ function advise(T,cur){
   let add=null;const tryAdd=a=>{const d={...base};for(const k in a)d[k]=(d[k]||0)+a[k];const sc=scoreOf(T.lab,mixLab(d));if(!add||sc>add.sc+.001||(Math.abs(sc-add.sc)<.001&&Object.values(a).reduce((x,y)=>x+y,0)<Object.values(add.a).reduce((x,y)=>x+y,0)))add={a,sc}};
   for(const k of KEYS)for(let n=1;n<=10;n++)tryAdd({[k]:n});
   for(let i=0;i<K;i++)for(let j=i+1;j<K;j++)for(let n=1;n<=6;n++)for(let m=1;m<=6;m++)tryAdd({[KEYS[i]]:n,[KEYS[j]]:m});
-  let best=null;const tryNew=d=>{const sc=scoreOf(T.lab,mixLab(d));if(!best||sc>best.sc)best={d,sc}};
-  for(let i=0;i<K;i++){tryNew({[KEYS[i]]:1});for(let j=i+1;j<K;j++){for(let n=1;n<=8;n++)for(let m=1;m<=8;m++)tryNew({[KEYS[i]]:n,[KEYS[j]]:m});
-    for(let l=j+1;l<K;l++)for(let n=1;n<=5;n++)for(let m=1;m<=5;m++)for(let o=1;o<=5;o++)tryNew({[KEYS[i]]:n,[KEYS[j]]:m,[KEYS[l]]:o})}}
-  return{nowSc,add:add&&add.sc>nowSc+.5?add:null,best}}
+  const best={d:T.rc,sc:scoreOf(T.lab,mixLab(T.rc))};
+  // 今の皿から正解の割合にぴったり合わせる足し方（正解にない色が入っていなければ）
+  const ks=Object.keys(base);let exact=null;
+  if(ks.length&&ks.every(k=>T.rc[k])){let sMul=Math.max(...ks.map(k=>base[k]/T.rc[k]));if(ks.every(k=>Number.isInteger(base[k])))sMul=Math.ceil(sMul-1e-9);
+    const a={};for(const k in T.rc){const v=Math.round((sMul*T.rc[k]-(base[k]||0))*100)/100;if(v>0)a[k]=v}
+    const n=Object.values(a).reduce((x,y)=>x+y,0);if(n>0&&n<=40)exact={a,sc:scoreOf(T.lab,mixLab({...base,...Object.fromEntries(Object.keys(T.rc).map(k=>[k,(base[k]||0)+(a[k]||0)]))}))}}
+  if(exact)add=exact;
+  return{nowSc,add:add&&add.sc>nowSc+.5?add:null,best,extra:ks.some(k=>!T.rc[k])}}
 const recipe=d=>KEYS.filter(k=>d[k]).map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${fmtD(d[k])}</span>`).join('');
 /* 混ざりきったところの色で判定する */
 function judgeColor(){
@@ -837,8 +843,8 @@ function finishRound(){
   $('rv').innerHTML=`0.00<small>%</small>`;$('rc').textContent='';
   $('rpair').innerHTML=card('見本',T.hex,noTxt(T.no),nameHtml(T))+card('あなたの色',hex,noTxt(near.no),nameHtml(near));
   const adv=advise(T,drops);
-  $('rhint').innerHTML=`<h4>答えのヒント</h4>`+(adv.add?`<div class="ln"><span>あと足すなら</span><span class="drops">${recipe(adv.add.a)}</span><span>→ <b>${pct(adv.add.sc)}%</b></span></div>`:`<div class="ln"><span>あと足すなら</span><span>この色からは、これ以上足してもあまり近づきません</span></div>`)+
-    `<div class="ln"><span>最初から作るなら</span><span class="drops">${recipe(adv.best.d)}</span><span>→ <b>${pct(adv.best.sc)}%</b></span></div>`;
+  $('rhint').innerHTML=`<h4>答えのヒント</h4>`+(adv.add?`<div class="ln"><span>あと足すなら</span><span class="drops">${recipe(adv.add.a)}</span><span>→ <b>${pct(adv.add.sc)}%</b></span></div>`:`<div class="ln"><span>あと足すなら</span><span>${adv.nowSc>=99.99?'足さなくてぴったりです':'この色からは、これ以上足してもあまり近づきません'}</span></div>`)+(adv.extra?`<div class="ln"><span>ひとこと</span><span>正解に入っていない色を使ったので、足すだけでは100%になりません</span></div>`:'')+
+    `<div class="ln"><span>正解のレシピ</span><span class="drops">${recipe(adv.best.d)}</span><span>→ <b>${pct(adv.best.sc)}%</b></span></div>`;
   $('rfacts').innerHTML=`<div>かかった時間<b>${fmtT(sec)}</b></div><div>連続90%以上<b>${st.streak90}</b></div><div>使った量<b>${fmtD(Math.round(sum*100)/100)}滴</b></div><div class="wide">使った絵の具<div class="drops">${dropsHtml(drops)}</div></div>`;
   show('res');$('again').disabled=true;$('home2').disabled=true;
   paperAnim(hex,T,()=>{
@@ -851,8 +857,8 @@ function finishRound(){
         if(sec<=20&&sc>=90)unlock('speed');if(sec<=10&&sc>=80)unlock('flash');if(sec>=180)unlock('slow');
         if(sum<=2&&sc>=90)unlock('tiny');if(R0.maxD>=60)unlock('big');if(used.length===9)unlock('nine');
         if(used.every(k=>k==='w'||k==='k')&&sc>=90)unlock('mono');if(used.length===1&&sc>=80)unlock('one');if(dropN===1&&sc>=80)unlock('drop1');
-        if(!R0.auto&&sc>=95)unlock('hand');if(T.L<=25&&sc>=90)unlock('dark');if(T.L>=88&&sc>=95)unlock('light');
-        if(mix.even<30)unlock('lazy');if(near.name===T.name&&sc<90)unlock('same');if(T.C<4&&sc>=95)unlock('gray');if(sc===0)unlock('zero')}})(performance.now());
+        if(!R0.auto&&sc>=95)unlock('hand');if(T.L<=35&&sc>=90)unlock('dark');if(T.L>=92&&sc>=95)unlock('light');
+        if(mix.even<30)unlock('lazy');if(near.name===T.name&&sc<90)unlock('same');if(T.C<2&&sc>=95)unlock('gray');if(sc===0)unlock('zero')}})(performance.now());
   });
 }
 $('home2').onclick=renderHome;$('again').onclick=()=>startRound();
@@ -1001,6 +1007,7 @@ $('dSave').onclick=()=>{dx.clearRect(0,0,DW,DH);dx.drawImage(bgL,0,0);dx.drawIma
     const url=URL.createObjectURL(b),ov=document.createElement('div');ov.className='saveov';ov.innerHTML=`<div><img src="${url}" alt="描いた絵"><p>画像を長押しして「写真に保存」を選んでください</p><p style="font-weight:500;opacity:.8">タップで閉じる</p></div>`;
     ov.onclick=()=>{ov.remove();URL.revokeObjectURL(url)};document.body.appendChild(ov)},'image/png')};
 
+if(needMig){for(const d of store.dex){d.n=nearest(oklab(...hexLin(d.h))).no;d.t=0}}store.v2=1;save();
 renderHome();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
