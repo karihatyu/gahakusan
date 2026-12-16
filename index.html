@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>画伯さん</title>
-<meta name="claude:search" content="見本の色を見ながら、9色の絵の具を混ぜ皿に落とし、筆でかき混ぜて同じ色をつくるスマホ向けの色合わせゲーム。お題は通し番号と色名のついた27,576色の色見本から出て、何％合っているかで採点します。実績を解除すると筆・背景・皿のアイテムが増え、光沢のある絵の具を筆で練る画面です。混色パズル、色彩感覚トレーニングの一種です。">
+<meta name="claude:search" content="見本の色を見ながら、木のパレットの9色の絵の具を混ぜ皿に落とし、筆でかき混ぜて同じ色をつくるスマホ向けの色合わせゲーム。お題は通し番号と色名のついた27,576色から1色ずつ出て、何％合っているかで採点します。30個の実績を解除すると筆・背景・皿のアイテムが増えます。混色パズル、色彩感覚トレーニングの一種です。">
 <meta name="theme-color" content="#2747c9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="画伯さん">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16151d);--ink:light-dark(#1e1d2b,#f1eff8);--mute:light-dark(#7b7888,#a9a6b8);--line:light-dark(#e8e4dc,#33313f);--soft:light-dark(#f2eee6,#22202b);--acc:light-dark(#2747c9,#8ea4ff);--accs:light-dark(#e6ebfc,#252c4d);--wood:light-dark(#ead5b4,#4a3b2a);--woodd:light-dark(#d9bd92,#5c4a35);--card:light-dark(#fff,#201f29);--gold:light-dark(#b98a12,#f0c44c)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16151d);--ink:light-dark(#1e1d2b,#f1eff8);--mute:light-dark(#7b7888,#a9a6b8);--line:light-dark(#e8e4dc,#33313f);--soft:light-dark(#f2eee6,#22202b);--acc:light-dark(#2747c9,#8ea4ff);--accs:light-dark(#e6ebfc,#252c4d);--wood:light-dark(#ecd6b2,#5a4630);--woodd:light-dark(#d4b183,#6b5338);--card:light-dark(#fff,#201f29)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -21,8 +21,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 h1,h2{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400}
 main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 110px)}
-main.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
-.small{font-size:13px;color:var(--mute)}
+main.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 262px)}
+main.homing{padding-top:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -31,26 +31,59 @@ main.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
 <main id="main">
 
 <style>
-.top{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--mute);font-weight:700}
-.top button{min-height:44px;padding:0 6px;color:var(--acc)}
-h1{font-size:clamp(40px,11vw,56px);line-height:1.05;margin:16px 0 0;letter-spacing:.02em}
-h2{font-size:22px;margin:30px 0 12px;line-height:1.2;display:flex;align-items:baseline;gap:10px}
-h2 small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;color:var(--mute);font-weight:700}
-.hero{position:relative;height:clamp(220px,58vw,320px);margin:8px 0 0}
-.board{position:absolute;inset:6% 2% 4% 4%;background:radial-gradient(circle at 30% 30%,var(--wood),var(--woodd));border-radius:58% 42% 52% 48%/55% 48% 52% 45%;box-shadow:0 18px 40px -22px rgba(60,40,10,.6)}
-.board::after{content:"";position:absolute;left:8%;bottom:16%;width:12%;aspect-ratio:1;border-radius:50%;background:var(--bg)}
-.blob{position:absolute;width:14%;aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;box-shadow:inset -4px -6px 0 rgba(0,0,0,.12),inset 4px 4px 0 rgba(255,255,255,.35)}
-.hcard{position:absolute;right:3%;top:0;width:34%;aspect-ratio:3/4;background:#fff;border-radius:10px;box-shadow:0 14px 30px -14px rgba(0,0,0,.45);padding:7%;transform:rotate(6deg);display:flex;flex-direction:column;gap:3%;color:#333}
-.hcard i{flex:1;border-radius:6px}
-.hcard small{font-size:clamp(9px,2.3vw,12px);color:#777;font-weight:700}
-.hcard b{font-size:clamp(10px,2.8vw,14px);line-height:1.25}
-.rec{display:flex;align-items:center;gap:16px;background:var(--accs);border-radius:22px;padding:14px 20px}
-.rec b{font-family:"Dela Gothic One",sans-serif;font-size:clamp(48px,15vw,64px);line-height:1;color:var(--acc);font-weight:400}
-.rec b small{font-size:.4em}
-.rec span{color:var(--mute);font-size:14px;line-height:1.5}
+.hero{position:relative;margin:0 -18px;padding:calc(env(safe-area-inset-top) + 22px) 22px 26px;background:#2747c9;color:#fff;overflow:hidden;border-radius:0 0 36px 36px}
+.hero h1{position:relative;z-index:2;font-size:clamp(48px,14vw,72px);line-height:1;margin:0;letter-spacing:.02em;text-shadow:0 4px 0 #142a8a}
+.splat{position:absolute;border-radius:50%;opacity:.95}
+.swirl{position:relative;z-index:1;width:min(78%,340px);aspect-ratio:1;margin:18px auto 0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8);border:12px solid #f4f5f8;box-shadow:0 24px 40px -18px rgba(0,0,30,.7)}
+.swirl::before{content:"";position:absolute;inset:12%;border-radius:50%;background:conic-gradient(from 0deg,#d1233a,#f08a24,#f7d117,#2e8b57,#1f4fb5,#7b3fa0,#d1233a);filter:blur(10px) saturate(1.1);animation:spin 14s linear infinite;mask:radial-gradient(circle,#000 30%,transparent 72%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 72%)}
+.swirl::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.6),transparent 26%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hbrush{position:absolute;z-index:3;right:2%;bottom:6%;width:46%;animation:stir 3.6s ease-in-out infinite;transform-origin:20% 80%}
+@keyframes stir{0%,100%{transform:rotate(4deg) translate(0,0)}50%{transform:rotate(-8deg) translate(-12px,-6px)}}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:18px}
+.stats div{background:var(--card);border-radius:18px;padding:12px 8px;box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
+.stats b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:var(--acc)}
+.stats div:first-child b{font-size:38px}
+.stats b small{font-size:.45em}
+.stats span{font-size:12.5px;color:var(--mute);font-weight:700}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mb{display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;text-align:left;min-height:84px;box-shadow:0 12px 24px -18px rgba(0,0,0,.5)}
+.mb svg,.mb>span:first-child{flex:none;width:48px;height:48px}
+.mb b{display:block;font-size:19px;font-weight:800;line-height:1.2}
+.mb div span{font-size:13px;opacity:.8;font-weight:700}
+.mb.a{background:linear-gradient(135deg,#ffe48a,#f6b93b);color:#4a3200}
+.mb.i{background:linear-gradient(135deg,#ffd0d6,#f78ca0);color:#5a1020}
+</style>
+<section id="home">
+  <div class="hero">
+    <span class="splat" style="width:90px;height:90px;left:-30px;top:120px;background:#f7d117"></span>
+    <span class="splat" style="width:46px;height:46px;right:30px;top:40px;background:#d1233a"></span>
+    <span class="splat" style="width:22px;height:22px;right:90px;top:96px;background:#fff"></span>
+    <span class="splat" style="width:70px;height:70px;right:-24px;top:210px;background:#2e8b57"></span>
+    <span class="splat" style="width:16px;height:16px;left:40px;bottom:40px;background:#f08a24"></span>
+    <h1>画伯さん</h1>
+    <div class="swirl"></div>
+    <div class="hbrush" id="hbrush"></div>
+  </div>
+  <div class="stats">
+    <div><b id="best">–</b><span>最高記録</span></div>
+    <div><b id="plays">0</b><span>遊んだ回数</span></div>
+    <div><b id="streak">0</b><span>連続90%以上</span></div>
+  </div>
+  <div class="menu">
+    <button class="mb a" id="toAch"><svg viewBox="0 0 48 48"><path d="M14 3h8l4 15h-8zM26 3h8l-4 15h-8z" fill="#2747c9"/><circle cx="24" cy="31" r="14" fill="#fff3c2" stroke="#b07c06" stroke-width="3"/><path d="M24 23l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#e0a21a"/></svg><div><b>実績</b><span id="achn"></span></div></button>
+    <button class="mb i" id="toItem"><span id="mbrush" style="display:grid;place-items:center"></span><div><b>アイテム</b><span id="itn"></span></div></button>
+  </div>
+</section>
+
+<style>
+.vh{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:6px}
+.vh button{min-height:44px;color:var(--acc);font-weight:700;padding:0 4px}
+.vh h2{font-size:26px;margin:0;flex:1}
+.vh span{color:var(--mute);font-weight:800}
 .ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ac{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:18px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
-.ac svg{flex:none;width:40px;height:40px}
+.ac svg{flex:none;width:38px;height:38px}
 .ac b{display:block;font-size:15px;line-height:1.3}
 .ac p{margin:2px 0 0;font-size:12.5px;color:var(--mute);line-height:1.45}
 .ac p em{font-style:normal;color:var(--acc);font-weight:700}
@@ -60,7 +93,7 @@ h2 small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;color:var(--m
 .tabs button{min-height:44px;border-radius:999px;color:var(--mute);font-weight:800}
 .tabs button.on{background:var(--card);color:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 12px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;min-height:44px}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 12px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
 .it .pv{width:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;overflow:hidden}
 .it b{font-size:13.5px;line-height:1.3}
 .it small{font-size:11.5px;color:var(--mute);line-height:1.35}
@@ -69,57 +102,51 @@ h2 small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;color:var(--m
 .it.lock{opacity:.55}
 .it.lock .pv{filter:grayscale(1)}
 </style>
-<section id="home">
-  <h1>画伯さん</h1>
-  <div class="hero" aria-hidden="true">
-    <div class="board">
-      <span class="blob" style="left:14%;top:14%;background:#d1233a"></span>
-      <span class="blob" style="left:33%;top:6%;background:#f7d117"></span>
-      <span class="blob" style="left:53%;top:13%;background:#1f4fb5"></span>
-      <span class="blob" style="left:38%;top:44%;background:#ffffff"></span>
-      <span class="blob" style="left:58%;top:50%;background:#222"></span>
-      <span class="blob" style="left:22%;top:40%;width:12%;background:#f08a24"></span>
-    </div>
-    <div class="hcard"><i id="hsw" style="background:#6a9a3c"></i><small id="hno"></small><b id="hnm"></b></div>
-  </div>
-  <h2>最高記録</h2>
-  <div class="rec"><b id="best">–</b><span id="bestsub"></span></div>
-  <h2>実績 <small id="achn"></small></h2>
+<section id="achv" hidden>
+  <div class="vh"><button class="back">← もどる</button><h2>実績</h2><span id="achn2"></span></div>
   <div class="ach" id="ach"></div>
-  <h2>アイテム</h2>
+</section>
+<section id="itemv" hidden>
+  <div class="vh"><button class="back">← もどる</button><h2>アイテム</h2></div>
   <div class="tabs" id="tabs"></div>
   <div class="items" id="items"></div>
 </section>
 
 <style>
-.phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--mute);font-weight:700}
+.top button{min-height:44px;padding:0 6px;color:var(--acc)}
+.phead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center}
 .sc{background:var(--card);border-radius:16px;padding:8px;box-shadow:0 10px 24px -16px rgba(0,0,0,.45),inset 0 0 0 1px var(--line)}
 .sc i{display:block;aspect-ratio:16/10;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.sc .no{font-size:13px;color:var(--mute);font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.sc .lb{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
+.sc .no{font-size:13px;color:var(--mute);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
 .sc b{display:block;font-size:16px;line-height:1.3;font-weight:800}
-.goal{font-size:15px;line-height:1.5;color:var(--mute)}
-.goal b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:34px;line-height:1.1;color:var(--ink)}
+.goal{font-size:15px;line-height:1.5;color:var(--mute);font-weight:700}
+.goal b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:36px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
 .stage{position:relative;margin-top:12px;border-radius:28px;padding:14px;display:grid;place-items:center;overflow:hidden}
-.plate{position:relative;width:min(100%,max(220px,calc(100svh - 470px)));aspect-ratio:1;border-radius:50%;border:10px solid transparent;box-shadow:0 18px 36px -18px rgba(0,0,0,.6)}
+.plate{position:relative;width:min(100%,max(210px,calc(100svh - 530px)));aspect-ratio:1;border-radius:50%;border:10px solid transparent;box-shadow:0 18px 36px -18px rgba(0,0,0,.6)}
 .plate canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:none}
 #bc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hint{text-align:center;font-size:13px;color:var(--mute);margin-top:8px;min-height:20px}
-/* 背景 */
 .bg-plain{background:var(--soft)}
 .bg-wood{background:repeating-linear-gradient(96deg,#c89a68 0 14px,#bd8d5b 14px 22px,#c79664 22px 40px,#b98756 40px 44px),#c18f5d}
 .bg-sunset{background:linear-gradient(170deg,#ffcf8a,#ff8f7a 45%,#8a5cc8)}
+.bg-ocean{background:radial-gradient(ellipse at 50% 120%,#1d5d8f,transparent 60%),linear-gradient(180deg,#bfe8ff,#4aa3d8 70%,#1d5d8f)}
+.bg-sakura{background:radial-gradient(6px 4px at 15% 20%,#fff,transparent),radial-gradient(6px 4px at 80% 30%,#fff,transparent),radial-gradient(5px 3px at 60% 85%,#fff,transparent),radial-gradient(6px 4px at 25% 75%,#fff,transparent),linear-gradient(160deg,#ffe3ec,#f7a9c0)}
 .bg-night{background:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 82% 14%,#fff,transparent),radial-gradient(1px 1px at 64% 86%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 78%,#fff,transparent),radial-gradient(1px 1px at 90% 60%,#fff,transparent),radial-gradient(circle at 70% 30%,#2b3a78,#141833 70%)}
-/* 皿 */
-.pl-white{background:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8) padding-box,linear-gradient(#f8f9fb,#e4e7ec) border-box}
-.pl-indigo{background:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8) padding-box,linear-gradient(135deg,#3d5fae,#1d3268) border-box}
-.pl-rainbow{background:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8) padding-box,conic-gradient(#e94f4f,#f4a23a,#f2d64b,#5cc06a,#3fa7d6,#6a5bd0,#c25bc4,#e94f4f) border-box}
-.pl-gold{background:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8) padding-box,linear-gradient(135deg,#fff1a8,#d9a520 40%,#9c6c0a 60%,#f6d96b) border-box}
+.pl-white,.pl-indigo,.pl-rainbow,.pl-gold,.pl-lacquer,.pl-clover{--in:radial-gradient(circle at 40% 35%,#fff,#eef0f3 70%,#dfe2e8) padding-box}
+.pl-white{background:var(--in),linear-gradient(#f8f9fb,#e4e7ec) border-box}
+.pl-indigo{background:var(--in),linear-gradient(135deg,#3d5fae,#1d3268) border-box}
+.pl-rainbow{background:var(--in),conic-gradient(#e94f4f,#f4a23a,#f2d64b,#5cc06a,#3fa7d6,#6a5bd0,#c25bc4,#e94f4f) border-box}
+.pl-gold{background:var(--in),linear-gradient(135deg,#fff1a8,#d9a520 40%,#9c6c0a 60%,#f6d96b) border-box}
+.pl-lacquer{background:var(--in),linear-gradient(135deg,#c2392e,#2a0d0a 45%,#120807 60%,#c2392e) border-box}
+.pl-clover{background:var(--in),linear-gradient(135deg,#9be27a,#2f8f3a 50%,#7ad064) border-box}
 </style>
 <section id="play" hidden>
-  <div class="top"><button id="quit">← やめる</button><span id="rnd"></span><span style="width:60px"></span></div>
+  <div class="top"><button id="quit">← やめる</button><span></span></div>
   <div class="phead">
     <div class="sc"><i id="tsw"></i><div class="no" id="tno"></div><b id="tnm"></b></div>
-    <div class="goal"><b id="rnd2"></b>この色を<br>つくろう</div>
+    <div class="goal"><b id="timer">0:00</b>この色を<br>つくろう</div>
   </div>
   <div class="stage" id="stage">
     <div class="plate" id="plate"><canvas id="cv" aria-label="混ぜ皿。なぞると筆で絵の具が混ざります"></canvas></div>
@@ -129,61 +156,47 @@ h2 small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;color:var(--m
 </section>
 
 <style>
-.score{text-align:center;margin:4px 0 8px}
-.score .v{font-family:"Dela Gothic One",sans-serif;font-size:clamp(64px,22vw,96px);line-height:1;color:var(--acc)}
+.score{text-align:center;margin:4px 0 10px}
+.score .v{font-family:"Dela Gothic One",sans-serif;font-size:clamp(72px,24vw,104px);line-height:1;color:var(--acc)}
 .score .v small{font-size:.35em}
 .score .c{font-size:22px;font-weight:800;margin-top:4px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.pair .lb{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
-.facts div{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.facts div{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mute);font-weight:700}
 .facts b{display:block;color:var(--ink);font-size:18px}
-.drops{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
-.drops span{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:700;color:var(--ink)}
+.facts .wide{grid-column:1/-1}
+.drops{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+.drops span{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:var(--ink)}
 .drops i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.note{font-size:13px;color:var(--mute);margin-top:12px}
-.hist{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1.5px solid var(--line)}
-.hist .sw{display:flex;gap:4px;flex:none}
-.hist .sw i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.hist .d{flex:1;font-size:13px;color:var(--mute);line-height:1.45}
-.hist .d b{display:block;color:var(--ink);font-size:15px}
-.hist .s{font-size:24px;color:var(--acc);font-family:"Dela Gothic One",sans-serif}
-.newach{background:linear-gradient(135deg,#fff6d6,#ffe9a8);color:#4a3600;border-radius:20px;padding:14px 16px;margin-top:16px}
-.newach b{display:block;font-size:16px}
+.newach{background:linear-gradient(135deg,#fff6d6,#ffe39a);color:#4a3600;border-radius:20px;padding:14px 16px;margin-top:14px}
+.newach b{display:block;font-size:16px;font-weight:800}
 .newach div{font-size:14px;margin-top:4px}
 </style>
 <section id="res" hidden>
-  <div class="top"><span id="rrnd"></span><span></span></div>
+  <div class="top"><span>結果</span><span></span></div>
   <div class="score"><div class="v" id="rv"></div><div class="c" id="rc"></div></div>
   <div class="pair" id="rpair"></div>
   <div class="facts" id="rfacts"></div>
-  <p class="note">同じ色の名前でも、番号がちがえば100%にはなりません。</p>
-</section>
-
-<section id="end" hidden>
-  <div class="top"><span>結果</span><span></span></div>
-  <div class="score"><div class="small">5問の平均</div><div class="v" id="ev"></div><div class="c" id="ec"></div></div>
-  <div id="enew"></div>
-  <h2>ふりかえり</h2>
-  <div id="elist"></div>
+  <div id="rnew"></div>
 </section>
 
 </main>
 
 <style>
-.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--bg) 22%);max-width:720px;margin:0 auto;z-index:5}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:8px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,var(--bg) 18%);max-width:720px;margin:0 auto;z-index:5}
 .row{display:flex;gap:10px}
 .btn{min-height:56px;border-radius:999px;padding:0 20px;font-weight:800;font-size:19px;flex:1;background:var(--acc);color:#fff;box-shadow:0 10px 24px -12px var(--acc)}
 .btn:disabled{opacity:.4;box-shadow:none}
 .btn.sub{flex:0 0 auto;background:var(--bg);color:var(--acc);border:2px solid var(--acc);box-shadow:none;font-size:15px;padding:0 14px}
-.pal{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;background:radial-gradient(circle at 30% 20%,var(--wood),var(--woodd));border-radius:22px;padding:12px 8px 6px;margin-bottom:10px;box-shadow:0 10px 24px -16px rgba(60,40,10,.6)}
-.well{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
-.well span.d{width:100%;max-width:46px;aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;box-shadow:inset -3px -5px 0 rgba(0,0,0,.14),inset 3px 3px 0 rgba(255,255,255,.35),0 3px 6px -3px rgba(0,0,0,.4);position:relative;transition:transform .12s}
-.well:active span.d{transform:scale(.9)}
-.well b{position:absolute;top:-6px;right:-7px;min-width:22px;height:20px;border-radius:10px;background:#1e1d2b;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.pal{position:relative;height:162px;margin:0 2px 10px;background:radial-gradient(circle at 30% 25%,var(--wood),var(--woodd));border-radius:46% 54% 48% 52%/60% 56% 44% 40%;box-shadow:0 14px 26px -16px rgba(60,40,10,.7),inset 0 -6px 0 rgba(0,0,0,.06)}
+.pal .hole{position:absolute;left:5%;bottom:16%;width:15%;aspect-ratio:1.15;border-radius:50%;background:var(--bg);box-shadow:inset 0 3px 6px rgba(0,0,0,.25)}
+.well{position:absolute;width:11.5%;max-width:46px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;min-height:44px}
+.well span.d{width:100%;aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;box-shadow:inset -3px -5px 0 rgba(0,0,0,.16),inset 3px 3px 0 rgba(255,255,255,.4),0 3px 6px -3px rgba(0,0,0,.45);position:relative;transition:transform .12s}
+.well:active span.d{transform:scale(.88)}
+.well b{position:absolute;top:-6px;right:-8px;min-width:22px;height:20px;border-radius:10px;background:#1e1d2b;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .well b:empty{display:none}
-.well em{font-style:normal;font-weight:800;font-size:12px;color:#3a2a14}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.well em{font-style:normal;font-weight:800;font-size:11.5px;color:#3a2a14;line-height:1.2;margin-top:1px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);background:#1e1d2b;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1}
 </style>
 <div class="bar" id="bar"></div>
@@ -192,16 +205,15 @@ h2 small{font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;color:var(--m
 <script src="samples.js"></script>
 <script>
 {
-/* ---------- 絵の具 ---------- */
+/* ---------- 絵の具とパレットの並び ---------- */
 const P={r:{n:'赤',c:'#d1233a'},o:{n:'橙',c:'#f08a24'},y:{n:'黄',c:'#f7d117'},g:{n:'緑',c:'#2e8b57'},b:{n:'青',c:'#1f4fb5'},p:{n:'紫',c:'#7b3fa0'},n:{n:'茶',c:'#8b5a2b'},w:{n:'白',c:'#ffffff'},k:{n:'黒',c:'#222222'}};
-const KEYS=['r','o','y','g','b','p','n','w','k'],K=KEYS.length,ROUNDS=5,MAXD=30;
-
+const KEYS=['w','y','o','r','p','b','g','n','k'],K=KEYS.length,MAXD=30;
+const SPOT=[[27,31],[41,23],[55,20],[69,23],[84,29],[87,68],[70,70],[54,70],[38,66]]; // パレットの縁に沿って
 /* ---------- 保存 ---------- */
 const KEY='iromaze-v1';
-let store={};
-try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 store.ach=store.ach||{};store.equip=Object.assign({brush:'wood',bg:'plain',plate:'white'},store.equip);
-store.stats=Object.assign({games:0,rounds:0},store.stats);
+store.stats=Object.assign({games:0,rounds:0,streak90:0,streak85:0,bestStreak:0},store.stats);
 if(store.top==null&&store.best){const v=Object.values(store.best).filter(x=>x!=null);if(v.length)store.top=Math.max(...v)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 
@@ -219,7 +231,7 @@ function lchLin(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/
   const X=.95047*f(fx),Y=f(fy),Z=1.08883*f(fz);return[3.2404542*X-1.5371385*Y-.4985314*Z,-.969266*X+1.8760108*Y+.041556*Z,.0556434*X-.2040259*Y+1.0572252*Z]}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const scoreOf=(a,b)=>Math.max(0,Math.round(100-dist(a,b)*260));
-const comment=s=>s>=100?'完全一致！':s>=96?'ぴったり！':s>=88?'おしい！':s>=75?'いい感じ':s>=55?'もう少し':'ざんねん…';
+const comment=s=>s>=100?'完全一致！':s>=96?'ぴったり！':s>=88?'おしい！':s>=75?'いい感じ':s>=55?'もう少し':s>0?'ざんねん…':'逆にすごい';
 
 /* ---------- 色名（JIS 系統色名の決まりにならった目安） ---------- */
 const HUES=[[15,'赤紫'],[50,'赤'],[75,'黄赤'],[100,'黄'],[130,'黄緑'],[170,'緑'],[230,'青緑'],[285,'青'],[305,'青紫'],[330,'紫'],[361,'赤紫']];
@@ -232,14 +244,13 @@ function colorName(L,C,h){
   else t=L>=70?'明るい':L>=45?'あざやかな':L>=25?'こい':'暗い';
   return t+hn;
 }
-
-/* ---------- 色見本（9色で出せる色に1から通し番号） ---------- */
+/* ---------- 色見本（1から通し番号） ---------- */
 const G=SAMPLE_GRID,A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',AI={};[...A].forEach((c,i)=>AI[c]=i);
 const LIST=[];
 for(let i=0,n=SAMPLE_DATA.length/4;i<n;i++){const o=i*4;let v=((AI[SAMPLE_DATA[o]]*64+AI[SAMPLE_DATA[o+1]])*64+AI[SAMPLE_DATA[o+2]])*64+AI[SAMPLE_DATA[o+3]];
   if(!(v&4))continue;v>>=3;const hi=v%72;v=Math.floor(v/72);LIST.push([G.L0+Math.floor(v/64)*G.Ls,(v%64)*G.Cs,hi*G.hs])}
 const TOTAL=LIST.length;
-const sample=i=>{const [L,C,h]=LIST[i],lin=lchLin(L,C,h);return{no:i+1,lin,lab:oklab(...lin),hex:linHex(lin),name:colorName(L,C,h)}};
+const sample=i=>{const [L,C,h]=LIST[i],lin=lchLin(L,C,h);return{no:i+1,C,lin,lab:oklab(...lin),hex:linHex(lin),name:colorName(L,C,h)}};
 let LABS=null;
 function nearest(lab){if(!LABS){LABS=new Float32Array(TOTAL*3);for(let i=0;i<TOTAL;i++){const l=oklab(...lchLin(...LIST[i]));LABS[i*3]=l[0];LABS[i*3+1]=l[1];LABS[i*3+2]=l[2]}}
   let bi=0,bd=1e9;for(let i=0;i<TOTAL;i++){const a=LABS[i*3]-lab[0],b=LABS[i*3+1]-lab[1],c=LABS[i*3+2]-lab[2],d=a*a+b*b+c*c;if(d<bd){bd=d;bi=i}}return sample(bi)}
@@ -247,67 +258,106 @@ const noTxt=n=>'No.'+n.toLocaleString('ja-JP');
 
 /* ---------- 実績とアイテム ---------- */
 const ACH=[
-  {id:'first',n:'はじめの一筆',d:'1ゲーム遊ぶ'},
-  {id:'s90',n:'なかなかの腕前',d:'1問で90%以上'},
-  {id:'s95',n:'職人の目',d:'1問で95%以上'},
-  {id:'all80',n:'安定感',d:'5問すべて80%以上'},
-  {id:'avg90',n:'画伯の風格',d:'平均90%以上'},
-  {id:'half',n:'もったいない精神',d:'半分捨てるを使う'},
-  {id:'nine',n:'全色制覇',d:'1問で9色すべて使う'},
-  {id:'g10',n:'通いなれた画室',d:'10ゲーム遊ぶ'},
-  {id:'r50',n:'50枚の色見本',d:'合計50問つくる'},
-  {id:'s100',n:'完全一致',d:'1問で100%'}
+  {id:'first',n:'はじめの一筆',d:'1回遊ぶ',r:['brush','red']},
+  {id:'p10',n:'通いなれた画室',d:'10回遊ぶ',r:['bg','sunset']},
+  {id:'p50',n:'絵の具まみれ',d:'50回遊ぶ',r:['plate','lacquer']},
+  {id:'p100',n:'百色の画伯',d:'100回遊ぶ',r:['plate','gold']},
+  {id:'s80',n:'いい線いってる',d:'80%以上を出す',r:['plate','indigo']},
+  {id:'s90',n:'なかなかの腕前',d:'90%以上を出す',r:['bg','wood']},
+  {id:'s95',n:'職人の目',d:'95%以上を出す',r:['brush','blue']},
+  {id:'s98',n:'紙一重',d:'98%以上を出す',r:['bg','ocean']},
+  {id:'s100',n:'完全一致',d:'100%を出す',r:['brush','gold']},
+  {id:'st3',n:'絶好調',d:'3回連続で90%以上',r:['brush','rainbow']},
+  {id:'st5',n:'止まらない筆',d:'5回連続で85%以上',r:['bg','night']},
+  {id:'st10',n:'生きる色見本帳',d:'10回連続で90%以上'},
+  {id:'speed',n:'早描き',d:'20秒以内に90%以上',r:['brush','crystal']},
+  {id:'flash',n:'一瞬の閃き',d:'10秒以内に80%以上'},
+  {id:'slow',n:'こだわりの人',d:'1色に3分以上かける'},
+  {id:'tiny',n:'省エネ画伯',d:'合計2滴以下で90%以上'},
+  {id:'big',n:'大盛りで',d:'1色で合計60滴以上使う'},
+  {id:'half',n:'もったいない精神',d:'半分捨てるを使う',r:['brush','bamboo']},
+  {id:'half5',n:'捨てすぎ注意',d:'1色で半分捨てるを5回'},
+  {id:'wash3',n:'きれい好き',d:'1色で洗うを3回'},
+  {id:'nine',n:'全色制覇',d:'9色すべて使って提出',r:['plate','rainbow']},
+  {id:'mono',n:'白と黒の世界',d:'白と黒だけで90%以上'},
+  {id:'one',n:'一色入魂',d:'1色だけで80%以上'},
+  {id:'lazy',n:'混ぜるのは苦手',d:'まざり具合30%未満で提出'},
+  {id:'same',n:'名前は合ってる',d:'色の名前は同じなのに90%未満',r:['bg','sakura']},
+  {id:'gray',n:'いぶし銀',d:'灰色のお題で95%以上'},
+  {id:'zero',n:'逆に天才',d:'0%を出す',secret:1},
+  {id:'owl',n:'夜ふかし画伯',d:'夜0時〜4時に遊ぶ',secret:1},
+  {id:'lucky',n:'ラッキーセブン',d:'番号に7が3つ以上あるお題に出会う',secret:1,r:['plate','clover']},
+  {id:'all',n:'画伯さん',d:'ほかの実績をすべて解除'}
 ];
 const ITEMS={
-  brush:{n:'筆',list:[{id:'wood',n:'木の筆'},{id:'red',n:'朱塗りの筆',req:'first'},{id:'blue',n:'藍色の筆',req:'s95'},{id:'bamboo',n:'竹の筆',req:'half'},{id:'gold',n:'金の豪華な筆',req:'s100'}]},
-  bg:{n:'背景',list:[{id:'plain',n:'画用紙'},{id:'wood',n:'木の机',req:'s90'},{id:'sunset',n:'夕焼け',req:'avg90'},{id:'night',n:'夜のアトリエ',req:'g10'}]},
-  plate:{n:'皿',list:[{id:'white',n:'白い皿'},{id:'indigo',n:'藍の縁どり',req:'all80'},{id:'rainbow',n:'虹の縁',req:'nine'},{id:'gold',n:'金の縁',req:'r50'}]}
+  brush:{n:'筆',list:[['wood','木の筆'],['red','朱塗りの筆'],['blue','藍色の筆'],['bamboo','竹の筆'],['crystal','水晶の筆'],['rainbow','虹の筆'],['gold','金の豪華な筆']]},
+  bg:{n:'背景',list:[['plain','画用紙'],['wood','木の机'],['sunset','夕焼け'],['ocean','海'],['sakura','桜'],['night','夜のアトリエ']]},
+  plate:{n:'皿',list:[['white','白い皿'],['indigo','藍の縁どり'],['rainbow','虹の縁'],['clover','若葉の縁'],['lacquer','漆塗りの縁'],['gold','金の縁']]}
 };
-const reward=id=>{for(const c in ITEMS)for(const it of ITEMS[c].list)if(it.req===id)return ITEMS[c].n+'「'+it.n+'」';return''};
+const reqOf=(cat,id)=>{const a=ACH.find(a=>a.r&&a.r[0]===cat&&a.r[1]===id);return a?a.id:null};
+const itemName=(cat,id)=>ITEMS[cat].list.find(x=>x[0]===id)[1];
+const rewardTxt=a=>a.r?ITEMS[a.r[0]].n+'「'+itemName(...a.r)+'」':'';
 const achName=id=>ACH.find(a=>a.id===id).n;
 let newAch=[];
-function unlock(id){if(store.ach[id])return;store.ach[id]=Date.now();newAch.push(id);save();toast('実績解除：'+achName(id))}
+function unlock(id){if(store.ach[id])return;store.ach[id]=Date.now();newAch.push(id);
+  if(id!=='all'&&!store.ach.all&&ACH.every(a=>a.id==='all'||store.ach[a.id])){store.ach.all=Date.now();newAch.push('all')}save();toast('実績解除：'+achName(id))}
 
-const BRUSH={wood:['#d29a5c','#8a5a2b'],red:['#e2473f','#8e1612'],blue:['#4b6fd8','#16286e'],bamboo:['#d9c66a','#8f7f2a'],gold:['#fff3b0','#a8740d']};
-function brushSvg(id){const [a,b]=BRUSH[id],gold=id==='gold';
-  return `<svg viewBox="0 0 100 100" width="86%" height="86%"><defs><linearGradient id="h${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs>
-  <g transform="rotate(-45 50 50)"><path d="M47 6h6l2 52h-10z" fill="url(#h${id})"/>${id==='bamboo'?'<path d="M45.6 22h8.8M45.2 38h9.6" stroke="#6f6220" stroke-width="2"/>':''}${gold?'<circle cx="50" cy="14" r="3.5" fill="#fff" stroke="#d9a520" stroke-width="1.5"/><path d="M45 30h10M45 44h10" stroke="#fff6c8" stroke-width="2"/>':''}
+const BRUSH={wood:['#d29a5c','#8a5a2b'],red:['#e2473f','#8e1612'],blue:['#4b6fd8','#16286e'],bamboo:['#d9c66a','#8f7f2a'],crystal:['#eafcff','#7cc7e8'],rainbow:['#ff7a7a','#7a6bff'],gold:['#fff3b0','#a8740d']};
+const RAINBOW=['#e94f4f','#f4a23a','#f2d64b','#5cc06a','#3fa7d6','#6a5bd0','#c25bc4'];
+let uid=0;
+function brushSvg(id){const [a,b]=BRUSH[id],gold=id==='gold',g='g'+(uid++);
+  const stops=id==='rainbow'?RAINBOW.map((c,i)=>`<stop offset="${i/6}" stop-color="${c}"/>`).join(''):`<stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${a}"/>`;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="${g}" x1="0" y1="0" x2="${id==='rainbow'?0:1}" y2="1">${stops}</linearGradient></defs>
+  <g transform="rotate(-45 50 50)"><path d="M47 6h6l2 52h-10z" fill="url(#${g})" ${id==='crystal'?'opacity=".85" stroke="#9fd8ee"':''}/>${id==='bamboo'?'<path d="M45.6 22h8.8M45.2 38h9.6" stroke="#6f6220" stroke-width="2"/>':''}${gold?'<circle cx="50" cy="14" r="3.5" fill="#fff" stroke="#d9a520" stroke-width="1.5"/><path d="M45 30h10M45 44h10" stroke="#fff6c8" stroke-width="2"/>':''}
   <rect x="44" y="58" width="12" height="12" rx="2" fill="${gold?'#f2cf55':'#c9ccd3'}"/><path d="M44 70h12c0 10-3 18-6 24-3-6-6-14-6-24z" fill="${gold?'#f3e7c8':'#3a2b1f'}"/></g>${gold?'<path d="M78 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2c230"/><path d="M20 70l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#f2c230"/>':''}</svg>`}
-const pv=(cat,id)=>cat==='brush'?`<div class="pv" style="background:var(--soft)">${brushSvg(id)}</div>`:cat==='bg'?`<div class="pv bg-${id}"></div>`:`<div class="pv" style="background:var(--soft)"><div class="pl-${id}" style="width:72%;aspect-ratio:1;border-radius:50%;border:7px solid transparent"></div></div>`;
-function medal(on,i){const c=on?['#f6c945','#d89b14']:['#d8d4cc','#bdb8ae'];return `<svg viewBox="0 0 40 40"><path d="M12 2h6l3 12h-6zM22 2h6l-3 12h-6z" fill="${on?'#2747c9':'#c9c4ba'}"/><circle cx="20" cy="25" r="12" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.5"/><text x="20" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="${on?'#7a5200':'#8d887e'}">${i+1}</text></svg>`}
+const pv=(cat,id)=>cat==='brush'?`<div class="pv" style="background:var(--soft);padding:8%">${brushSvg(id)}</div>`:cat==='bg'?`<div class="pv bg-${id}"></div>`:`<div class="pv" style="background:var(--soft)"><div class="pl-${id}" style="width:72%;aspect-ratio:1;border-radius:50%;border:7px solid transparent"></div></div>`;
+function medal(on,a,i){const c=on?['#f6c945','#d89b14']:['#d8d4cc','#bdb8ae'];return `<svg viewBox="0 0 40 40"><path d="M12 2h6l3 12h-6zM22 2h6l-3 12h-6z" fill="${on?'#2747c9':'#c9c4ba'}"/><circle cx="20" cy="25" r="12" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.5"/><text x="20" y="29.5" text-anchor="middle" font-size="${i>8?10:12}" font-weight="800" fill="${on?'#7a5200':'#8d887e'}">${a.secret&&!on?'?':i+1}</text></svg>`}
 
 /* ---------- 画面共通 ---------- */
 const $=id=>document.getElementById(id);
-const views=['home','play','res','end'];
-const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('playing',v==='play');scrollTo(0,0)};
+const views=['home','achv','itemv','play','res'];
+const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('playing',v==='play');$('main').classList.toggle('homing',v==='home');scrollTo(0,0)};
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)};
 const bar=html=>{$('bar').innerHTML=html};
 const fmtD=v=>Number.isInteger(v)?String(v):String(+v.toFixed(3));
 const dropsHtml=d=>{const ks=KEYS.filter(k=>d[k]>0);return ks.length?ks.map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${fmtD(d[k])}</span>`).join(''):'なし'};
+const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const startBar=()=>{bar('<div class="row"><button class="btn" id="start">スタート</button></div>');$('start').onclick=startRound};
 
-/* ---------- スタート画面 ---------- */
-let tab='brush';
+/* ---------- ホーム・実績・アイテム ---------- */
 function renderHome(){
-  const s=sample(Math.floor(Math.random()*TOTAL));$('hsw').style.background=s.hex;$('hno').textContent=noTxt(s.no);$('hnm').textContent=s.name;
   $('best').innerHTML=store.top!=null?`${store.top}<small>%</small>`:'–';
-  $('bestsub').innerHTML=store.top!=null?`5問の平均の最高<br>遊んだ回数 ${store.stats.games}回`:'まだ記録はありません';
-  $('achn').textContent=`${ACH.filter(a=>store.ach[a.id]).length} / ${ACH.length}`;
-  $('ach').innerHTML=ACH.map((a,i)=>{const on=!!store.ach[a.id];return `<div class="ac ${on?'':'off'}">${medal(on,i)}<div><b>${a.n}</b><p>${a.d}<br><em>${reward(a.id)}</em></p></div></div>`}).join('');
-  $('tabs').innerHTML=Object.entries(ITEMS).map(([k,c])=>`<button data-t="${k}" class="${tab===k?'on':''}">${c.n}</button>`).join('');
-  $('items').innerHTML=ITEMS[tab].list.map(it=>{const has=!it.req||store.ach[it.req],on=store.equip[tab]===it.id;
-    return `<button class="it ${on?'on':''} ${has?'':'lock'}" data-i="${it.id}" ${has?'':'aria-disabled="true"'}>${pv(tab,it.id)}<b>${it.n}</b><small>${on?'使用中':has?'タップで使う':'「'+achName(it.req)+'」で解除'}</small></button>`}).join('');
-  bar('<div class="row"><button class="btn" id="start">スタート</button></div>');
-  $('start').onclick=startGame;
+  $('plays').textContent=store.stats.games;$('streak').textContent=store.stats.streak90;
+  $('achn').textContent=`${ACH.filter(a=>store.ach[a.id]).length} / ${ACH.length} 解除`;
+  let has=0,all=0;for(const c in ITEMS)for(const [id] of ITEMS[c].list){all++;const r=reqOf(c,id);if(!r||store.ach[r])has++}
+  $('itn').textContent=`${has} / ${all} 個`;
+  $('mbrush').innerHTML=brushSvg(store.equip.brush);$('hbrush').innerHTML=brushSvg(store.equip.brush);
+  show('home');startBar();
 }
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderHome()}};
-$('items').onclick=e=>{const b=e.target.closest('.it');if(!b)return;if(b.classList.contains('lock'))return toast('まだ解除されていません');store.equip[tab]=b.dataset.i;save();renderHome()};
+function renderAch(){
+  $('achn2').textContent=`${ACH.filter(a=>store.ach[a.id]).length} / ${ACH.length}`;
+  $('ach').innerHTML=ACH.map((a,i)=>{const on=!!store.ach[a.id],hide=a.secret&&!on;return `<div class="ac ${on?'':'off'}">${medal(on,a,i)}<div><b>${hide?'ひみつの実績':a.n}</b><p>${hide?'条件はひみつ':a.d}${a.r?`<br><em>${hide?'？？？':rewardTxt(a)}</em>`:''}</p></div></div>`}).join('');
+  show('achv');startBar();
+}
+let tab='brush';
+function renderItems(keep){
+  $('tabs').innerHTML=Object.entries(ITEMS).map(([k,c])=>`<button data-t="${k}" class="${tab===k?'on':''}">${c.n}</button>`).join('');
+  $('items').innerHTML=ITEMS[tab].list.map(([id,n])=>{const r=reqOf(tab,id),has=!r||store.ach[r],on=store.equip[tab]===id,a=r&&ACH.find(x=>x.id===r);
+    return `<button class="it ${on?'on':''} ${has?'':'lock'}" data-i="${id}">${pv(tab,id)}<b>${n}</b><small>${on?'使用中':has?'タップで使う':'「'+(a.secret?'ひみつの実績':a.n)+'」で解除'}</small></button>`}).join('');
+  if(!keep){show('itemv');startBar()}
+}
+$('toAch').onclick=renderAch;$('toItem').onclick=()=>renderItems();
+for(const b of document.querySelectorAll('.back'))b.onclick=renderHome;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;renderItems(true)}};
+$('items').onclick=e=>{const b=e.target.closest('.it');if(!b)return;if(b.classList.contains('lock'))return toast('まだ解除されていません');store.equip[tab]=b.dataset.i;save();renderItems(true);toast(itemName(tab,b.dataset.i)+'を使います')};
 
 /* ---------- 混ぜ皿 ---------- */
 const N=160,BR=13,cv=$('cv'),ctx=cv.getContext('2d'),off=document.createElement('canvas');off.width=off.height=N;
 const octx=off.getContext('2d'),img=octx.createImageData(N,N);
 const IN=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-N/2+.5,dy=y-N/2+.5;IN[y*N+x]=dx*dx+dy*dy<(N/2-2)**2?1:0}
-const amt=new Float32Array(N*N*K),tex=new Float32Array(N*N),HT=new Float32Array(N*N),CR=new Float32Array(N*N*3);
-let drops={},dropN=0,total=0,dirty=false,stain=null;
+const amt=new Float32Array(N*N*K),tex=new Float32Array(N*N);
+const B=[new Float32Array(N*N*5),new Float32Array(N*N*5)];
+let drops={},dropN=0,total=0,dirty=false,stain=null,R0={};
 function resetPlate(){amt.fill(0);tex.fill(0);drops={};dropN=0;total=0;stain=null}
 const tAt=c=>{let t=0;for(let k=0;k<K;k++)t+=amt[c*K+k];return t};
 function deposit(ki){
@@ -315,31 +365,27 @@ function deposit(ki){
   const cx=N/2+Math.cos(ang)*rad,cy=N/2+Math.sin(ang)*rad,R=N*.085;
   for(let y=Math.floor(cy-R);y<=cy+R;y++)for(let x=Math.floor(cx-R);x<=cx+R;x++){
     if(x<0||y<0||x>=N||y>=N||!IN[y*N+x])continue;const d=Math.hypot(x-cx,y-cy);if(d>R)continue;
-    const a=d<R-2?1:(R-d)/2;amt[(y*N+x)*K+ki]+=a;total+=a;tex[y*N+x]+=.12*(1-(d/R)**2)}
+    const a=d<R-2?1:(R-d)/2;amt[(y*N+x)*K+ki]+=a;total+=a;tex[y*N+x]+=.25*(1-(d/R)**2)}
   dropN++;dirty=true;
 }
-function conserve(){ // 混ぜても絵の具の量が減らないように
+function conserve(){
   let s=0;for(let c=0;c<N*N;c++){const t=tAt(c);if(t>0&&t<.015){for(let k=0;k<K;k++)amt[c*K+k]=0;tex[c]=0}else s+=t}
   if(s>0&&total>0){const f=total/s;if(Math.abs(f-1)>1e-4)for(let i=0;i<amt.length;i++)amt[i]*=f}
 }
-let phase=0;
 function stir(px,py,dx,dy){
   const R=BR,m=Math.ceil(Math.hypot(dx,dy))+2,x0=Math.max(0,Math.floor(px-R-m)),x1=Math.min(N-1,Math.ceil(px+R+m)),y0=Math.max(0,Math.floor(py-R-m)),y1=Math.min(N-1,Math.ceil(py+R+m)),W=x1-x0+1,H=y1-y0+1;
   if(W<1||H<1)return;
   const la=new Float32Array(W*H*K),lt=new Float32Array(W*H);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=y*N+x,l=(y-y0)*W+(x-x0);lt[l]=tex[c];for(let k=0;k<K;k++)la[l*K+k]=amt[c*K+k]}
-  const bil=(x,y,f)=>{x=Math.min(x1,Math.max(x0,x))-x0;y=Math.min(y1,Math.max(y0,y))-y0;const ax=Math.floor(x),ay=Math.floor(y),bx=Math.min(W-1,ax+1),by=Math.min(H-1,ay+1),fx=x-ax,fy=y-ay;
-    return(f(ay*W+ax)*(1-fx)+f(ay*W+bx)*fx)*(1-fy)+(f(by*W+ax)*(1-fx)+f(by*W+bx)*fx)*fy};
-  const len=Math.hypot(dx,dy)||1,ux=-dy/len,uy=dx/len;phase+=.15;
   const mean=new Float32Array(K);let n=0;
   for(let y=Math.max(0,Math.floor(py-R));y<=Math.min(N-1,py+R);y++)for(let x=Math.max(0,Math.floor(px-R));x<=Math.min(N-1,px+R);x++){
     const c=y*N+x;if(!IN[c])continue;const d=Math.hypot(x-px,y-py);if(d>R)continue;
-    const w=Math.min(1,(1-d/R)*1.25),sx=x-dx,sy=y-dy;
-    for(let k=0;k<K;k++)amt[c*K+k]=amt[c*K+k]*(1-w)+bil(sx,sy,l=>la[l*K+k])*w;
-    let tx=tex[c]*(1-w)+bil(sx,sy,l=>lt[l])*w;
-    const t=tAt(c);
-    if(t>.02){tx+=.045*Math.sin(((x-px)*ux+(y-py)*uy)*1.7+phase)*(1-d/R);for(let k=0;k<K;k++)mean[k]+=amt[c*K+k]/t;n++}
-    tex[c]=Math.max(-.35,Math.min(.35,tx*.995));
+    const w=Math.min(1,(1-d/R)*1.25);
+    const sx=Math.min(x1,Math.max(x0,x-dx))-x0,sy=Math.min(y1,Math.max(y0,y-dy))-y0,ax=Math.floor(sx),ay=Math.floor(sy),bx=Math.min(W-1,ax+1),by=Math.min(H-1,ay+1),fx=sx-ax,fy=sy-ay;
+    const i00=ay*W+ax,i10=ay*W+bx,i01=by*W+ax,i11=by*W+bx,w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+    for(let k=0;k<K;k++)amt[c*K+k]=amt[c*K+k]*(1-w)+(la[i00*K+k]*w00+la[i10*K+k]*w10+la[i01*K+k]*w01+la[i11*K+k]*w11)*w;
+    tex[c]=(tex[c]*(1-w)+(lt[i00]*w00+lt[i10]*w10+lt[i01]*w01+lt[i11]*w11)*w)*.996;
+    const t=tAt(c);if(t>.02){for(let k=0;k<K;k++)mean[k]+=amt[c*K+k]/t;n++}
   }
   if(!n)return;for(let k=0;k<K;k++)mean[k]/=n;
   for(let y=Math.max(0,Math.floor(py-R));y<=Math.min(N-1,py+R);y++)for(let x=Math.max(0,Math.floor(px-R));x<=Math.min(N-1,px+R);x++){
@@ -348,19 +394,25 @@ function stir(px,py,dx,dy){
 }
 function cellColor(c,t,out){let r=0,g=0,b=0;for(let k=0;k<K;k++){const a=amt[c*K+k];if(!a)continue;const w=a/t,lp=LOGP[k];r+=w*lp[0];g+=w*lp[1];b+=w*lp[2]}
   out[0]=Math.exp(r);out[1]=Math.exp(g);out[2]=Math.exp(b)}
+function blur(src,dst){ // 縦と横に平均してなめらかに
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(y*N+x)*5;for(let j=0;j<5;j++){let s=0,n=0;for(let d=-2;d<=2;d++){const xx=x+d;if(xx>=0&&xx<N){s+=src[(y*N+xx)*5+j];n++}}dst[o+j]=s/n}}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(y*N+x)*5;for(let j=0;j<5;j++){let s=0,n=0;for(let d=-2;d<=2;d++){const yy=y+d;if(yy>=0&&yy<N){s+=dst[(yy*N+x)*5+j];n++}}src[o+j]=s/n}}
+}
 const LX=-.42,LY=-.55,LZ=.72,HX=LX,HY=LY,HZ=LZ+1,HN=Math.hypot(HX,HY,HZ),tmp=[0,0,0];
 let mix=null;
 function render(){
-  const d=img.data;let W=0,a0=0,a1=0,a2=0;const labs=[];
-  for(let c=0;c<N*N;c++){const t=IN[c]?tAt(c):0;if(t<.01){HT[c]=0;CR[c*3]=-1;continue}
-    cellColor(c,t,tmp);CR[c*3]=tmp[0];CR[c*3+1]=tmp[1];CR[c*3+2]=tmp[2];HT[c]=Math.min(t,2.4)*.5+tex[c];
+  const S0=B[0];S0.fill(0);let W=0,a0=0,a1=0,a2=0;const labs=[];
+  for(let c=0;c<N*N;c++){const t=IN[c]?tAt(c):0;if(t<.01)continue;
+    cellColor(c,t,tmp);const al=Math.min(1,(t-.01)/.08),o=c*5;
+    S0[o]=tmp[0]*al;S0[o+1]=tmp[1]*al;S0[o+2]=tmp[2]*al;S0[o+3]=al;S0[o+4]=Math.min(t,2.4)*.55+tex[c];
     if((c&1)===0&&((c/N|0)&1)===0){const lb=oklab(tmp[0],tmp[1],tmp[2]),w=Math.min(t,1);W+=w;a0+=lb[0]*w;a1+=lb[1]*w;a2+=lb[2]*w;labs.push(lb[0],lb[1],lb[2],w)}}
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=y*N+x,o=c*4;if(CR[c*3]<0){d[o+3]=0;continue}
-    const t=tAt(c),hl=x>0?HT[c-1]:HT[c],hr=x<N-1?HT[c+1]:HT[c],hu=y>0?HT[c-N]:HT[c],hd=y<N-1?HT[c+N]:HT[c];
-    let nx=(hl-hr)*2.6,ny=(hu-hd)*2.6,nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-    const diff=.7+.42*Math.max(0,nx*LX+ny*LY+nz*LZ),sp=Math.max(0,(nx*HX+ny*HY+nz*HZ)/HN)**42*.75;
-    const al=Math.min(1,(t-.01)/.07);
-    d[o]=Math.round(l2s(CR[c*3]*diff+sp)*255);d[o+1]=Math.round(l2s(CR[c*3+1]*diff+sp)*255);d[o+2]=Math.round(l2s(CR[c*3+2]*diff+sp)*255);d[o+3]=Math.round(al*255)}
+  blur(S0,B[1]);
+  const d=img.data;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=y*N+x,o=c*5,p=c*4,al=S0[o+3];if(al<.02||!IN[c]){d[p+3]=0;continue}
+    const hc=S0[o+4],hl=x>0?S0[o-1]:hc,hr=x<N-1?S0[o+9]:hc,hu=y>0?S0[o-N*5+4]:hc,hd=y<N-1?S0[o+N*5+4]:hc;
+    let nx=(hl-hr)*3,ny=(hu-hd)*3,nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    const diff=.84+.16*Math.max(0,nx*LX+ny*LY+nz*LZ),sp=Math.max(0,(nx*HX+ny*HY+nz*HZ)/HN)**28*.3;
+    d[p]=Math.round(l2s(S0[o]/al*diff+sp)*255);d[p+1]=Math.round(l2s(S0[o+1]/al*diff+sp)*255);d[p+2]=Math.round(l2s(S0[o+2]/al*diff+sp)*255);d[p+3]=Math.round(Math.min(1,(al-.02)/.45)*255)}
   octx.putImageData(img,0,0);
   const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),S=Math.max(1,Math.round(r.width*dpr));
   if(cv.width!==S)cv.width=cv.height=S;
@@ -378,32 +430,28 @@ function drawBrush(){
   bctx.setTransform(dpr,0,0,dpr,0,0);bctx.clearRect(0,0,st.width,st.height);
   const ps=pr.width,id=store.equip.brush,[ca,cb]=BRUSH[id],gold=id==='gold';
   let tx,ty;if(tip){tx=pr.left-st.left+tip[0]/N*pr.width;ty=pr.top-st.top+tip[1]/N*pr.height}else{tx=pr.left-st.left+ps*.8;ty=pr.top-st.top+ps*.74}
-  const L=ps*.72,ang=-Math.PI/3.2;
-  bctx.save();bctx.translate(tx,ty);bctx.rotate(ang);
+  const L=ps*.72;
+  bctx.save();bctx.translate(tx,ty);bctx.rotate(-Math.PI/3.2);
   bctx.shadowColor='rgba(0,0,0,.28)';bctx.shadowBlur=10;bctx.shadowOffsetY=8;bctx.shadowOffsetX=4;
   const bw=ps*.05,bl=ps*.13,fl=ps*.075,hw=ps*.034;
-  // 毛
-  const sc=stain||'#3a2b1f';
-  bctx.fillStyle=gold&&!stain?'#f3e7c8':sc;
+  bctx.fillStyle=stain||(gold?'#f3e7c8':'#3a2b1f');
   bctx.beginPath();bctx.moveTo(0,0);bctx.quadraticCurveTo(bw*.9,bl*.35,bw*.5,bl);bctx.lineTo(-bw*.5,bl);bctx.quadraticCurveTo(-bw*.9,bl*.35,0,0);bctx.fill();
   bctx.shadowColor='transparent';
   bctx.fillStyle='rgba(255,255,255,.25)';bctx.beginPath();bctx.ellipse(-bw*.15,bl*.55,bw*.12,bl*.3,0,0,7);bctx.fill();
-  // 口金
   const fg=bctx.createLinearGradient(-bw*.55,0,bw*.55,0);
   if(gold){fg.addColorStop(0,'#9c6c0a');fg.addColorStop(.45,'#fff1a8');fg.addColorStop(1,'#b8860b')}else{fg.addColorStop(0,'#8d9099');fg.addColorStop(.45,'#f1f2f5');fg.addColorStop(1,'#9a9da6')}
   bctx.fillStyle=fg;bctx.fillRect(-bw*.55,bl,bw*1.1,fl);
-  // 柄
-  const hg=bctx.createLinearGradient(-hw,0,hw,0);hg.addColorStop(0,cb);hg.addColorStop(.4,ca);hg.addColorStop(1,cb);
-  bctx.fillStyle=hg;bctx.beginPath();bctx.moveTo(-bw*.5,bl+fl);bctx.lineTo(bw*.5,bl+fl);bctx.lineTo(hw*.55,L);bctx.quadraticCurveTo(0,L+hw,-hw*.55,L);bctx.closePath();bctx.fill();
+  let hg;if(id==='rainbow'){hg=bctx.createLinearGradient(0,bl+fl,0,L);RAINBOW.forEach((c,i)=>hg.addColorStop(i/6,c))}else{hg=bctx.createLinearGradient(-hw,0,hw,0);hg.addColorStop(0,cb);hg.addColorStop(.4,ca);hg.addColorStop(1,cb)}
+  bctx.globalAlpha=id==='crystal'?.85:1;bctx.fillStyle=hg;bctx.beginPath();bctx.moveTo(-bw*.5,bl+fl);bctx.lineTo(bw*.5,bl+fl);bctx.lineTo(hw*.55,L);bctx.quadraticCurveTo(0,L+hw,-hw*.55,L);bctx.closePath();bctx.fill();bctx.globalAlpha=1;
   if(id==='bamboo'){bctx.strokeStyle='#6f6220';bctx.lineWidth=2;for(const f of [.45,.7]){const yy=bl+fl+(L-bl-fl)*f;bctx.beginPath();bctx.moveTo(-hw*.75,yy);bctx.lineTo(hw*.75,yy);bctx.stroke()}}
-  if(gold){bctx.fillStyle='#fff6c8';for(const f of [.3,.55,.8]){bctx.fillRect(-hw*.7,bl+fl+(L-bl-fl)*f,hw*1.4,2.5)}
+  if(gold){bctx.fillStyle='#fff6c8';for(const f of [.3,.55,.8])bctx.fillRect(-hw*.7,bl+fl+(L-bl-fl)*f,hw*1.4,2.5);
     bctx.fillStyle='#fff';bctx.strokeStyle='#d9a520';bctx.lineWidth=2;bctx.beginPath();bctx.arc(0,L-hw*.4,hw*.55,0,7);bctx.fill();bctx.stroke()}
   bctx.fillStyle='rgba(255,255,255,.35)';bctx.fillRect(-hw*.35,bl+fl+4,hw*.22,L-bl-fl-14);
   bctx.restore();
-  if(gold){const t=performance.now()/400;bctx.fillStyle='#f6cf3e';for(let i=0;i<3;i++){const a=t+i*2.1,rr=ps*.06,sx=tx+Math.cos(a)*rr+ps*.05,sy=ty+Math.sin(a)*rr-ps*.06,s=3+2*Math.sin(t*2+i);
+  if(gold||id==='crystal'){const t=performance.now()/400;bctx.fillStyle=gold?'#f6cf3e':'#bfefff';for(let i=0;i<3;i++){const a=t+i*2.1,rr=ps*.06,sx=tx+Math.cos(a)*rr+ps*.05,sy=ty+Math.sin(a)*rr-ps*.06,s=3+2*Math.sin(t*2+i);
     bctx.beginPath();bctx.moveTo(sx,sy-s*2);bctx.lineTo(sx+s*.6,sy-s*.6);bctx.lineTo(sx+s*2,sy);bctx.lineTo(sx+s*.6,sy+s*.6);bctx.lineTo(sx,sy+s*2);bctx.lineTo(sx-s*.6,sy+s*.6);bctx.lineTo(sx-s*2,sy);bctx.lineTo(sx-s*.6,sy-s*.6);bctx.fill()}}
 }
-function frame(){if($('play').hidden)return;if(dirty){dirty=false;render();updateUI()}drawBrush();if(!$('play').hidden)requestAnimationFrame(frame)}
+function frame(){if($('play').hidden)return;if(dirty){dirty=false;render();updateUI()}drawBrush();$('timer').textContent=fmtT((performance.now()-R0.t0)/1000);requestAnimationFrame(frame)}
 
 let drag=null;
 const toGrid=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N]};
@@ -413,63 +461,53 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toGrid(e);tip=p;co
   const cx=Math.round(p[0]),cy=Math.round(p[1]);if(cx>=0&&cy>=0&&cx<N&&cy<N){const c=cy*N+cx,t=tAt(c);if(t>.05){cellColor(c,t,tmp);stain=linHex(tmp)}}});
 const endDrag=()=>{drag=null;tip=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 addEventListener('resize',()=>{dirty=true});
-
 function updateUI(){
   for(const b of document.querySelectorAll('.well'))b.querySelector('b').textContent=drops[b.dataset.k]?fmtD(drops[b.dataset.k]):'';
   const ok=!!mix;$('done').disabled=!ok;$('half').disabled=!ok;$('clr').disabled=!ok;
   $('hint').textContent=!ok?'パレットの絵の具をタップすると、皿に落ちます':mix.even<85?`筆でぐるぐるかき混ぜよう（まざり具合 ${mix.even}%）`:`よく混ざっています（まざり具合 ${mix.even}%）`;
 }
 
-/* ---------- ゲーム ---------- */
-let Game=null;
-function startGame(){
-  const used=new Set(),targets=[];
-  while(targets.length<ROUNDS){const i=Math.floor(Math.random()*TOTAL);if(used.has(i))continue;used.add(i);targets.push(sample(i))}
-  newAch=[];Game={i:0,rounds:[],targets};startRound();
-}
+/* ---------- 1色ずつ遊ぶ ---------- */
 function startRound(){
-  Game.target=Game.targets[Game.i];resetPlate();const T=Game.target;
+  newAch=[];resetPlate();
+  const T=sample(Math.floor(Math.random()*TOTAL));R0={T,t0:performance.now(),half:0,wash:0,maxD:0};
   $('tsw').style.background=T.hex;$('tno').textContent=noTxt(T.no);$('tnm').textContent=T.name;
-  $('rnd').textContent=`${Game.i+1} / ${ROUNDS}`;$('rnd2').textContent=`${Game.i+1}問目`;
   $('stage').className='stage bg-'+store.equip.bg;$('plate').className='plate pl-'+store.equip.plate;
   show('play');
-  bar(`<div class="pal">${KEYS.map((k,i)=>`<button class="well" data-k="${k}" data-i="${i}" aria-label="${P[k].n}を1滴落とす"><span class="d" style="background:${P[k].c}"><b></b></span><em>${P[k].n}</em></button>`).join('')}</div><div class="row"><button class="btn sub" id="half">半分捨てる</button><button class="btn sub" id="clr">洗う</button><button class="btn" id="done">できた！</button></div>`);
+  bar(`<div class="pal"><span class="hole"></span>${KEYS.map((k,i)=>`<button class="well" data-k="${k}" data-i="${i}" style="left:${SPOT[i][0]}%;top:${SPOT[i][1]}%" aria-label="${P[k].n}を1滴落とす"><span class="d" style="background:${P[k].c}"><b></b></span><em>${P[k].n}</em></button>`).join('')}</div><div class="row"><button class="btn sub" id="half">半分捨てる</button><button class="btn sub" id="clr">洗う</button><button class="btn" id="done">できた！</button></div>`);
   $('bar').querySelector('.pal').onclick=e=>{const w=e.target.closest('.well');if(!w)return;const k=w.dataset.k;
-    if((drops[k]||0)>=MAXD)return toast(`1色${MAXD}滴までです`);deposit(+w.dataset.i);drops[k]=(drops[k]||0)+1};
-  $('half').onclick=()=>{for(let i=0;i<amt.length;i++)amt[i]*=.5;for(let c=0;c<N*N;c++)tex[c]*=.6;total*=.5;for(const k in drops)drops[k]/=2;conserve();dirty=true;unlock('half');toast('半分捨てました')};
-  $('clr').onclick=()=>{resetPlate();dirty=true;toast('皿を洗いました')};
+    if((drops[k]||0)>=MAXD)return toast(`1色${MAXD}滴までです`);deposit(+w.dataset.i);drops[k]=(drops[k]||0)+1;
+    R0.maxD=Math.max(R0.maxD,Object.values(drops).reduce((a,b)=>a+b,0))};
+  $('half').onclick=()=>{for(let i=0;i<amt.length;i++)amt[i]*=.5;for(let c=0;c<N*N;c++)tex[c]*=.6;total*=.5;for(const k in drops)drops[k]/=2;conserve();dirty=true;R0.half++;unlock('half');if(R0.half>=5)unlock('half5');toast('半分捨てました')};
+  $('clr').onclick=()=>{resetPlate();dirty=true;R0.wash++;if(R0.wash>=3)unlock('wash3');toast('皿を洗いました')};
   $('done').onclick=finishRound;
+  if(/7.*7.*7/.test(String(T.no)))unlock('lucky');
+  if(new Date().getHours()<4)unlock('owl');
   dirty=true;requestAnimationFrame(frame);
 }
-$('quit').onclick=()=>{Game=null;show('home');renderHome()};
+$('quit').onclick=renderHome;
 
 const card=(lb,hex,no,name)=>`<div class="sc"><i style="background:${hex}"></i><div class="lb">${lb}</div><div class="no">${no}</div><b>${name}</b></div>`;
 function finishRound(){
-  render();const T=Game.target;if(!mix)return;
-  const sc=scoreOf(T.lab,mix.lab),near=nearest(mix.lab),used=KEYS.filter(k=>drops[k]>0).length;
-  Game.rounds.push({t:T.hex,tno:T.no,tn:T.name,m:mix.hex,mno:near.no,mn:near.name,s:sc});
-  store.stats.rounds++;save();
-  if(sc>=90)unlock('s90');if(sc>=95)unlock('s95');if(sc>=100)unlock('s100');if(used===9)unlock('nine');if(store.stats.rounds>=50)unlock('r50');
-  $('rrnd').textContent=`${Game.i+1} / ${ROUNDS} 問目`;
-  $('rv').innerHTML=`${sc}<small>%</small>`;$('rc').textContent=comment(sc)+(T.name===near.name&&sc<100?'　色の名前は同じ！':'');
+  render();const T=R0.T;if(!mix)return;
+  const sec=(performance.now()-R0.t0)/1000,sc=scoreOf(T.lab,mix.lab),near=nearest(mix.lab),used=KEYS.filter(k=>drops[k]>0),sum=used.reduce((a,k)=>a+drops[k],0);
+  const st=store.stats;st.games++;st.rounds++;
+  st.streak90=sc>=90?st.streak90+1:0;st.streak85=sc>=85?st.streak85+1:0;st.bestStreak=Math.max(st.bestStreak,st.streak90);
+  const isBest=store.top==null||sc>store.top;if(isBest)store.top=sc;save();
+  unlock('first');if(st.games>=10)unlock('p10');if(st.games>=50)unlock('p50');if(st.games>=100)unlock('p100');
+  if(sc>=80)unlock('s80');if(sc>=90)unlock('s90');if(sc>=95)unlock('s95');if(sc>=98)unlock('s98');if(sc>=100)unlock('s100');
+  if(st.streak90>=3)unlock('st3');if(st.streak85>=5)unlock('st5');if(st.streak90>=10)unlock('st10');
+  if(sec<=20&&sc>=90)unlock('speed');if(sec<=10&&sc>=80)unlock('flash');if(sec>=180)unlock('slow');
+  if(sum<=2&&sc>=90)unlock('tiny');if(R0.maxD>=60)unlock('big');if(used.length===9)unlock('nine');
+  if(used.every(k=>k==='w'||k==='k')&&sc>=90)unlock('mono');if(used.length===1&&sc>=80)unlock('one');
+  if(mix.even<30)unlock('lazy');if(near.name===T.name&&sc<90)unlock('same');if(T.C<4&&sc>=95)unlock('gray');if(sc===0)unlock('zero');
+  $('rv').innerHTML=`${sc}<small>%</small>`;$('rc').textContent=isBest&&st.games>1?'最高記録を更新！':comment(sc);
   $('rpair').innerHTML=card('見本',T.hex,noTxt(T.no),T.name)+card('あなたの色',mix.hex,noTxt(near.no),near.name);
-  $('rfacts').innerHTML=`<div>まざり具合<b>${mix.even}%</b></div><div>使った絵の具<div class="drops">${dropsHtml(drops)}</div></div>`;
+  $('rfacts').innerHTML=`<div>かかった時間<b>${fmtT(sec)}</b></div><div>まざり具合<b>${mix.even}%</b></div><div>連続90%以上<b>${st.streak90}</b></div><div class="wide">使った絵の具<div class="drops">${dropsHtml(drops)}</div></div>`;
+  $('rnew').innerHTML=newAch.length?`<div class="newach"><b>実績を解除しました</b>${newAch.map(id=>{const a=ACH.find(x=>x.id===id);return `<div>${a.n}${a.r?' → '+rewardTxt(a):''}</div>`}).join('')}</div>`:'';
   show('res');
-  const last=Game.i===ROUNDS-1;
-  bar(`<div class="row"><button class="btn" id="next">${last?'結果を見る':'次の色へ'}</button></div>`);
-  $('next').onclick=()=>{if(last)finishGame();else{Game.i++;startRound()}};
-}
-function finishGame(){
-  const avg=Math.round(Game.rounds.reduce((a,r)=>a+r.s,0)/ROUNDS);
-  const isBest=store.top==null||avg>store.top;if(isBest)store.top=avg;
-  store.stats.games++;save();
-  unlock('first');if(Game.rounds.every(r=>r.s>=80))unlock('all80');if(avg>=90)unlock('avg90');if(store.stats.games>=10)unlock('g10');
-  $('ev').innerHTML=`${avg}<small>%</small>`;$('ec').textContent=isBest?'最高記録を更新！':comment(avg);
-  $('enew').innerHTML=newAch.length?`<div class="newach"><b>実績を解除しました</b>${newAch.map(id=>`<div>${achName(id)} → ${reward(id)}</div>`).join('')}<div class="small" style="color:#6b5410">スタート画面のアイテムから使えます</div></div>`:'';
-  $('elist').innerHTML=Game.rounds.map((r,i)=>`<div class="hist"><div class="sw"><i style="background:${r.t}"></i><i style="background:${r.m}"></i></div><div class="d"><b>${i+1}問目　${noTxt(r.tno)} ${r.tn}</b>あなた ${noTxt(r.mno)} ${r.mn}</div><div class="s">${r.s}</div></div>`).join('');
-  show('end');
-  bar('<div class="row"><button class="btn sub" id="home2" style="font-size:17px;padding:0 20px">ホーム</button><button class="btn" id="again">もう一回</button></div>');
-  $('home2').onclick=()=>{show('home');renderHome()};$('again').onclick=startGame;
+  bar('<div class="row"><button class="btn sub" id="home2" style="font-size:17px;padding:0 20px">ホーム</button><button class="btn" id="again">次の色</button></div>');
+  $('home2').onclick=renderHome;$('again').onclick=startRound;
 }
 
 renderHome();
