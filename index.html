@@ -150,13 +150,38 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .mk .s{font-size:18px;font-weight:700;color:var(--num)}
 .empty{text-align:center;color:var(--mute);padding:30px 0}
 </style>
+<section id="galv" hidden>
+  <div class="vh"><button class="back">← もどる</button><h2>お絵描き</h2><span id="galn"></span></div>
+  <div class="gal" id="gal"></div>
+</section>
+<style>
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gi{position:relative;background:var(--card);border-radius:18px;padding:8px;box-shadow:0 6px 14px -10px rgba(90,55,20,.5);text-align:left}
+.gi img,.gi .nw{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;object-fit:cover;background:#fffdf8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.gi .nw{display:grid;place-items:center;color:var(--accd);font-weight:700;font-size:15px;background:repeating-linear-gradient(45deg,#fbf3e6 0 10px,#fff9ef 10px 20px)}
+.gi .nw b{font-size:40px;line-height:1;display:block;text-align:center}
+.gi small{display:block;font-size:12px;color:var(--mute);margin-top:6px;font-weight:700}
+.gi .del{position:absolute;right:12px;top:12px;min-height:32px;padding:0 10px;border-radius:999px;background:rgba(255,250,243,.95);color:#a0453a;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.gi .del.sure{background:#e9806f;color:#fff}
+.gi.full .nw{opacity:.5}
+.psheet{position:fixed;inset:0;z-index:55;background:rgba(70,45,20,.35);display:flex;align-items:flex-end}
+.psheet>div{width:100%;max-height:72svh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40%)}}
+.psheet h3{margin:0 0 4px;font-size:18px}
+.psheet p{margin:0 0 12px;font-size:12.5px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mute);line-height:1.25}
+.pgrid i{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pgrid button.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--num)}
+.dcolors .more{flex:none;min-height:40px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--accd);font-size:12.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);width:auto;height:auto}
+</style>
 <section id="drawv" hidden>
-  <div class="dtop"><button class="back">← もどる</button><span></span><button id="dUndo" class="tb">もどす</button><button id="dClear" class="tb">全部消す</button><button id="dSave" class="btn" style="flex:none;min-height:40px;font-size:15px;padding:0 16px">保存</button></div>
+  <div class="dtop"><button id="dBack" style="min-height:44px;color:var(--accd);font-weight:700">← 一覧</button><span></span><button id="dUndo" class="tb">もどす</button><button id="dClear" class="tb">全部消す</button><button id="dSave" class="btn" style="flex:none;min-height:40px;font-size:14px;padding:0 14px">写真に保存</button></div>
   <div class="dwrap" id="dwrap"><div class="dzoom" id="dzoom"><canvas id="dcv" aria-label="お絵描きの紙"></canvas></div>
     <div class="zb"><button id="zIn" aria-label="拡大">＋</button><button id="zOut" aria-label="縮小">－</button><button id="zFit">全体</button></div></div>
   <div class="dtools">
     <div class="trow"><div class="seg" id="dmode"><button data-m="pen" class="on">筆</button><button data-m="er">消しゴム</button></div><div class="brushes" id="brushes"></div></div>
-    <div class="dcolors" id="dcolors"></div>
+    <div class="trow"><button class="more tb" id="dMore">全部の色</button><div class="dcolors" id="dcolors" style="flex:1"></div></div>
     <div class="trow sl"><label>筆<input type="range" id="wPen" min="1" max="80" value="14"></label><label>消しゴム<input type="range" id="wEr" min="4" max="140" value="36"></label></div>
     <div class="trow"><label class="tb up">写真を下に敷く<input type="file" accept="image/*" id="dPhoto" hidden></label><button class="tb" id="dPaper">白い紙にする</button></div>
   </div>
@@ -471,8 +496,8 @@ function medal(on,a,i){const c=on?['#fbe3a0','#d6a640']:['#e4ddd2','#c9c0b2'];re
 
 /* ---------- 画面共通 ---------- */
 const $=id=>document.getElementById(id);
-const views=['home','achv','itemv','play','res','dexv','drawv'];
-const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('full',v==='play'||v==='home'||v==='drawv');if(v!=='drawv')leaveDraw();scrollTo(0,0);if(v==='play')requestAnimationFrame(fit)};
+const views=['home','achv','itemv','play','res','dexv','drawv','galv'];
+const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('full',v==='play'||v==='home'||v==='drawv');if(v!=='drawv'&&!$('drawv').hidden)saveCurrent();scrollTo(0,0);if(v==='play')requestAnimationFrame(fit)};
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)};
 const fmtD=v=>Number.isInteger(v)?String(v):String(+v.toFixed(2));
 const dropsHtml=d=>{const ks=KEYS.filter(k=>d[k]>.004);return ks.length?ks.map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${fmtD(d[k])}</span>`).join(''):'なし'};
@@ -738,9 +763,14 @@ function paperAnim(hex,T,done){
   const t0=performance.now(),DUR=1300,SH=600;
   function paperBg(){g.fillStyle='#fffdf8';g.fillRect(0,0,W,H);g.fillStyle='rgba(120,90,50,.035)';for(let i=0;i<260;i++){const r=(i*9301+49297)%233280/233280,q=(i*4931+1)%997/997;g.fillRect(r*W,q*H,1.2,1.2)}
     g.fillStyle='#9a8a7c';g.font='700 12px Meiryo,"Hiragino Sans",sans-serif';g.fillText('あなたの色',x0,yA-8);}
-  function stroke(xp){g.save();g.beginPath();g.moveTo(x0,yA+edge(x0,0,5));for(let x=x0;x<=xp;x+=3)g.lineTo(x,yA+edge(x,0,5));
-    for(let x=xp;x>=x0;x-=3)g.lineTo(x,yB+edge(x,1,6));g.closePath();g.fillStyle=hex;g.fill();g.clip();
-    const gl=g.createLinearGradient(0,yA,0,yB);gl.addColorStop(0,'rgba(255,255,255,.28)');gl.addColorStop(.35,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,0,.06)');g.fillStyle=gl;g.fillRect(x0,yA-8,xp-x0,yB-yA+16);g.restore()}
+  const band=[];for(let y=yA-4;y<yB+5;y+=1.6)band.push([y,Math.random()**1.6*16,Math.random()**1.6*18]);
+  function stroke(xp,fin){const s0=x0+16,e0=fin?xp-18:xp;g.save();g.fillStyle=hex;
+    if(e0>s0){g.beginPath();g.moveTo(s0,yA+edge(s0,0,5));for(let x=s0;x<=e0;x+=3)g.lineTo(x,yA+edge(x,0,5));g.lineTo(e0,yA+edge(e0,0,5));
+      for(let x=e0;x>=s0;x-=3)g.lineTo(x,yB+edge(x,1,6));g.closePath();g.fill()}
+    const inside=(x,y)=>y>yA+edge(x,0,5)&&y<yB+edge(x,1,6);
+    for(const [y,l,r] of band){const sx=x0+l;if(sx<Math.min(s0+1,xp)&&inside(s0,y+.8))g.fillRect(sx,y,Math.min(s0+1,xp)-sx,1.7); // 塗りはじめの筆のかすれ
+      if(fin&&inside(e0,y+.8))g.fillRect(e0-1,y,r+1,1.7)} // 塗りおわりのかすれ
+    g.restore()}
   function knife(xp){g.save();g.translate(xp,(yA+yB)/2);g.rotate(-.12);const bh=(yB-yA)*1.15,bw=W*.07;
     g.shadowColor='rgba(60,35,10,.3)';g.shadowBlur=10;g.shadowOffsetY=5;const bg=g.createLinearGradient(-bw,0,bw,0);bg.addColorStop(0,'#c3c8d0');bg.addColorStop(.5,'#f7f9fb');bg.addColorStop(1,'#b5bbc5');
     g.fillStyle=bg;g.beginPath();g.roundRect(-bw*.2,-bh/2,bw,bh,6);g.fill();g.shadowColor='transparent';
@@ -750,7 +780,7 @@ function paperAnim(hex,T,done){
   function sampleBand(f){const y=H*.6,h=H*.3,x=x0+(1-f)*30;g.globalAlpha=f;g.fillStyle='#9a8a7c';g.font='700 12px Meiryo,"Hiragino Sans",sans-serif';g.fillText('見本  '+noTxt(T.no),x,y-8);
     g.fillStyle='rgba(90,55,20,.12)';g.fillRect(x+2,y+3,x1-x0,h);g.fillStyle=T.hex;g.fillRect(x,y,x1-x0,h);g.globalAlpha=1}
   function step(now){const e=now-t0,f=Math.min(1,e/DUR),xp=x0+(x1-x0)*(1-(1-f)**2);
-    paperBg();stroke(xp);if(f<1)knife(xp);
+    paperBg();stroke(xp,f>=1);if(f<1)knife(xp);
     if(e>DUR)sampleBand(Math.min(1,(e-DUR)/SH));
     if(e<DUR+SH)requestAnimationFrame(step);else done()}
   requestAnimationFrame(step);
@@ -808,8 +838,11 @@ const bgL=mk(),artL=mk(),stL=mk(),bgx=bgL.getContext('2d'),artx=artL.getContext(
 const dcv=$('dcv'),dx=dcv.getContext('2d');dcv.width=DW;dcv.height=DH;
 bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);
 const BTYPES=[['round','丸筆',1],['flat','平筆',1],['pen','筆ペン',1],['pencil','鉛筆',.9],['crayon','クレヨン',.92],['water','水彩',.32],['marker','マーカー',.5],['spray','スプレー',1]];
-let dstate={mode:'pen',type:'round',color:null,z:1,tx:0,ty:0,base:1},undoS=[],ddirty=true,loaded=false;
-function madeColors(){const seen=new Set(),out=[];for(const d of store.dex){if(!seen.has(d.h)){seen.add(d.h);out.push(d)}if(out.length>=80)break}return out}
+let dstate={mode:'pen',type:'round',color:null,z:1,tx:0,ty:0,base:1},undoS=[],ddirty=true,curId=null,changed=false,hasPhoto=false;
+function madeColors(){const seen=new Set(),out=[];for(const d of store.dex){if(seen.has(d.h))continue;seen.add(d.h);
+    const [L,a,b]=oklab(...hexLin(d.h)),C=Math.hypot(a,b);let hu=Math.atan2(b,a)*180/Math.PI;hu=(hu-15+360)%360;out.push({...d,L,C,hu})}
+  const col=out.filter(d=>d.C>=.035).sort((p,q)=>Math.round(p.hu/12)-Math.round(q.hu/12)||q.L-p.L),gray=out.filter(d=>d.C<.035).sort((p,q)=>q.L-p.L);
+  return[...col,...gray]} // 色合いの順（赤→黄→緑→青→紫）、その中で明るい順。灰色系は最後
 function renderDrawTools(){
   $('brushes').innerHTML=BTYPES.map(([k,n])=>`<button data-b="${k}" class="${dstate.type===k?'on':''}">${n}</button>`).join('');
   const cs=madeColors();if(!dstate.color&&cs.length)dstate.color=cs[0].h;
@@ -819,11 +852,44 @@ function renderDrawTools(){
 $('brushes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.type=b.dataset.b;dstate.mode='pen';renderDrawTools()};
 $('dcolors').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.color=b.dataset.c;dstate.mode='pen';renderDrawTools()};
 $('dmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.mode=b.dataset.m;renderDrawTools()};
-function openDraw(){show('drawv');
-  if(!loaded){loaded=true;try{const u=localStorage.getItem('gahakusan-draw');if(u){const im=new Image();im.onload=()=>{artx.drawImage(im,0,0);ddirty=true};im.src=u}}catch(e){}}
-  renderDrawTools();requestAnimationFrame(()=>{fitDraw();drawLoop()})}
-function leaveDraw(){if(!loaded)return;try{localStorage.setItem('gahakusan-draw',artL.toDataURL('image/png'))}catch(e){}}
-$('toDraw').onclick=openDraw;
+/* 絵の保存（端末の中に10枚まで） */
+const MAXPIC=10;let dbp=null;
+function db(){if(!dbp)dbp=new Promise((ok,ng)=>{try{const r=indexedDB.open('gahakusan',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}});return dbp}
+async function tx(mode,fn){const d=await db();return new Promise((ok,ng)=>{const t=d.transaction('pics',mode),st=t.objectStore('pics'),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ng(t.error)})}
+const allPics=async()=>((await tx('readonly',st=>st.getAll()))||[]).sort((a,b)=>b.up-a.up);
+const blobOf=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
+async function saveCurrent(){if(!curId||!changed)return;changed=false;
+  try{const th=document.createElement('canvas');th.width=240;th.height=320;const tg=th.getContext('2d');tg.drawImage(bgL,0,0,240,320);tg.drawImage(artL,0,0,240,320);
+    const rec={id:curId,up:Date.now(),art:await blobOf(artL,'image/png'),bg:hasPhoto?await blobOf(bgL,'image/jpeg',.9):null,thumb:th.toDataURL('image/jpeg',.8)};
+    await tx('readwrite',st=>st.put(rec))}catch(e){toast('絵を保存できませんでした')}}
+let saveT;const markChanged=()=>{changed=true;clearTimeout(saveT);saveT=setTimeout(saveCurrent,1200)};
+const loadImg=b=>new Promise(r=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);r(im)};im.onerror=()=>r(null);im.src=u});
+async function openGallery(){
+  try{const old=localStorage.getItem('gahakusan-draw');if(old){const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=old});artx.clearRect(0,0,DW,DH);artx.drawImage(im,0,0);bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);curId=Date.now();changed=true;hasPhoto=false;await saveCurrent();curId=null;localStorage.removeItem('gahakusan-draw')}}catch(e){}
+  let pics=[];try{pics=await allPics()}catch(e){toast('この端末では絵を保存できません')}
+  $('galn').textContent=`${pics.length} / ${MAXPIC} 枚`;
+  const full=pics.length>=MAXPIC;
+  $('gal').innerHTML=`<button class="gi ${full?'full':''}" id="gNew"><div class="nw"><span><b>＋</b>${full?'10枚いっぱいです':'新しく描く'}</span></div><small>${full?'どれかを消すと描けます':'白い紙から'}</small></button>`+
+    pics.map(p=>{const t=new Date(p.up);return `<div class="gi"><button data-id="${p.id}" class="op" style="display:block;width:100%;text-align:left"><img src="${p.thumb}" alt="描いた絵"><small>${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} に保存</small></button><button class="del" data-del="${p.id}">消す</button></div>`}).join('');
+  show('galv');
+}
+$('gal').onclick=async e=>{const del=e.target.closest('.del');
+  if(del){if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='もう一度で消す';setTimeout(()=>{del.classList.remove('sure');del.textContent='消す'},2500);return}
+    await tx('readwrite',st=>st.delete(+del.dataset.del));toast('絵を消しました');return openGallery()}
+  const op=e.target.closest('.op');if(op)return openDraw(+op.dataset.id);
+  if(e.target.closest('#gNew')){if(e.target.closest('.full'))return toast('10枚までです。どれかを消してください');openDraw(null)}};
+async function openDraw(id){
+  undoS=[];artx.clearRect(0,0,DW,DH);bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);hasPhoto=false;changed=false;
+  if(id){const all=await allPics(),p=all.find(x=>x.id===id);if(p){const a=await loadImg(p.art);if(a)artx.drawImage(a,0,0);if(p.bg){const b=await loadImg(p.bg);if(b){bgx.drawImage(b,0,0);hasPhoto=true}}}curId=id}
+  else{curId=Date.now();changed=true;markChanged()}
+  ddirty=true;show('drawv');renderDrawTools();requestAnimationFrame(()=>{fitDraw();drawLoop()})}
+$('toDraw').onclick=openGallery;
+$('dBack').onclick=async()=>{await saveCurrent();openGallery()};
+$('dMore').onclick=()=>{const cs=madeColors();if(!cs.length)return toast('ゲームで色を作ると、ここに並びます');
+  const sh=document.createElement('div');sh.className='psheet';
+  sh.innerHTML=`<div><h3>作った色 ${cs.length}色</h3><p>色合いの順に並んでいます</p><div class="pgrid">${cs.map(d=>`<button data-c="${d.h}" class="${dstate.color===d.h?'on':''}"><i style="background:${d.h}"></i>${COLOR_NAMES[nameIndex(d.n)][0]}</button>`).join('')}</div></div>`;
+  sh.onclick=e=>{const b=e.target.closest('button');if(b){dstate.color=b.dataset.c;dstate.mode='pen';renderDrawTools();const on=$('dcolors').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}if(b||e.target===sh)sh.remove()};
+  document.body.appendChild(sh)};
 function fitDraw(){const r=$('dwrap').getBoundingClientRect(),b=Math.min((r.width-16)/DW,(r.height-16)/DH);dstate.base=b;dcv.style.width=DW*b+'px';dcv.style.height=DH*b+'px';
   dstate.z=1;dstate.tx=(r.width-DW*b)/2;dstate.ty=(r.height-DH*b)/2;applyZ()}
 function applyZ(){$('dzoom').style.transform=`translate(${dstate.tx}px,${dstate.ty}px) scale(${dstate.z})`}
@@ -856,7 +922,7 @@ function startStroke(e){if(dstate.mode==='pen'&&!dstate.color){toast('先にゲ�
   pushUndo();const bt=BTYPES.find(b=>b[0]===dstate.type);
   cur={mode:dstate.mode,type:dstate.type,color:dstate.color,alpha:dstate.mode==='er'?1:bt[2],w:+(dstate.mode==='er'?$('wEr').value:$('wPen').value)*(dstate.type==='pencil'?.6:1),last:toC(e)};
   stx.clearRect(0,0,DW,DH);stx.fillStyle=cur.color||'#000';segment(cur.last,[cur.last[0]+.01,cur.last[1]]);ddirty=true}
-function endStroke(){if(!cur)return;if(cur.mode==='pen'){artx.globalAlpha=cur.alpha;artx.drawImage(stL,0,0);artx.globalAlpha=1;stx.clearRect(0,0,DW,DH)}cur=null;ddirty=true}
+function endStroke(){if(!cur)return;markChanged();if(cur.mode==='pen'){artx.globalAlpha=cur.alpha;artx.drawImage(stL,0,0);artx.globalAlpha=1;stx.clearRect(0,0,DW,DH)}cur=null;ddirty=true}
 const W2=$('dwrap');
 W2.addEventListener('pointerdown',e=>{if(e.target.closest('.zb'))return;W2.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptrs.size===2){if(cur){cur=null;stx.clearRect(0,0,DW,DH);const u=undoS.pop();if(u)artx.putImageData(u,0,0);ddirty=true}const [p1,p2]=[...ptrs.values()];pinch={d:Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),c:[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2]}}
@@ -867,10 +933,10 @@ W2.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
   if(cur){const p=toC(e);segment(cur.last,p);cur.last=p;ddirty=true}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)endStroke()};
 W2.addEventListener('pointerup',up);W2.addEventListener('pointercancel',up);
-$('dUndo').onclick=()=>{const u=undoS.pop();if(u){artx.putImageData(u,0,0);ddirty=true}else toast('もどせる操作がありません')};
-$('dClear').onclick=()=>{pushUndo();artx.clearRect(0,0,DW,DH);ddirty=true;toast('全部消しました（もどすで戻せます）')};
-$('dPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);const k=Math.min(DW/im.width,DH/im.height),w=im.width*k,h=im.height*k;bgx.drawImage(im,(DW-w)/2,(DH-h)/2,w,h);URL.revokeObjectURL(u);ddirty=true;toast('写真を下に敷きました')};im.src=u;e.target.value=''};
-$('dPaper').onclick=()=>{bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);ddirty=true};
+$('dUndo').onclick=()=>{const u=undoS.pop();if(u){artx.putImageData(u,0,0);ddirty=true;markChanged()}else toast('もどせる操作がありません')};
+$('dClear').onclick=()=>{pushUndo();artx.clearRect(0,0,DW,DH);ddirty=true;markChanged();toast('全部消しました（もどすで戻せます）')};
+$('dPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);const k=Math.min(DW/im.width,DH/im.height),w=im.width*k,h=im.height*k;bgx.drawImage(im,(DW-w)/2,(DH-h)/2,w,h);URL.revokeObjectURL(u);ddirty=true;hasPhoto=true;markChanged();toast('写真を下に敷きました')};im.src=u;e.target.value=''};
+$('dPaper').onclick=()=>{bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);ddirty=true;hasPhoto=false;markChanged()};
 $('dSave').onclick=()=>{dx.clearRect(0,0,DW,DH);dx.drawImage(bgL,0,0);dx.drawImage(artL,0,0);
   dcv.toBlob(async b=>{const name='gahakusan-'+Date.now()+'.png',file=new File([b],name,{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'画伯さんの絵'});return}}catch(err){if(err&&err.name==='AbortError')return}
