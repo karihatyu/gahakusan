@@ -49,13 +49,15 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .stats div:first-child b{font-size:34px}
 .stats b small{font-size:.5em}
 .stats span{font-size:12px;color:var(--mute);font-weight:700}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;padding-bottom:10px}
 .mb{display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;text-align:left;min-height:80px;box-shadow:0 8px 18px -12px rgba(90,55,20,.5)}
 .mb .ic{flex:none;width:46px;height:46px;display:grid;place-items:center}
 .mb b{display:block;font-size:18px;line-height:1.3}
 .mb small{font-size:12.5px;opacity:.75;font-weight:700}
 .mb.a{background:linear-gradient(135deg,#fff2c9,#f7dc9a);color:#5a4210}
 .mb.i{background:linear-gradient(135deg,#ffe3e3,#f6c3c8);color:#6a2c34}
+.mb.d{background:linear-gradient(135deg,#e7f5ec,#bfe0cb);color:#24533a}
+.mb.z{background:linear-gradient(135deg,#e9eefb,#c6d2f0);color:#2c3a66}
 </style>
 <section id="home">
   <div class="hero">
@@ -86,6 +88,8 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
   <div class="menu">
     <button class="mb a" id="toAch"><span class="ic"><svg viewBox="0 0 48 48" width="46" height="46"><path d="M14 3h8l4 15h-8zM26 3h8l-4 15h-8z" fill="#8fb3d9"/><circle cx="24" cy="31" r="14" fill="#fff6d8" stroke="#d6a640" stroke-width="3"/><path d="M24 23l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#e8b84a"/></svg></span><span><b>実績</b><small id="achn"></small></span></button>
     <button class="mb i" id="toItem"><span class="ic" id="mbrush"></span><span><b>アイテム</b><small id="itn"></small></span></button>
+    <button class="mb d" id="toDraw"><span class="ic"><svg viewBox="0 0 48 48" width="44" height="44"><rect x="6" y="8" width="36" height="30" rx="4" fill="#fffdf8" stroke="#9ac0a8" stroke-width="3"/><path d="M12 31c5-9 9-12 13-8s8 1 11-6" fill="none" stroke="#e99a72" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="17" r="3.5" fill="#f2cf55"/></svg></span><span><b>お絵描き</b><small>作った色で描く</small></span></button>
+    <button class="mb z" id="toDex"><span class="ic"><svg viewBox="0 0 48 48" width="44" height="44"><rect x="8" y="5" width="32" height="38" rx="4" fill="#fffdf8" stroke="#a9b8e0" stroke-width="3"/><rect x="13" y="11" width="9" height="9" rx="2" fill="#e99a72"/><rect x="26" y="11" width="9" height="9" rx="2" fill="#9ac0a8"/><rect x="13" y="24" width="9" height="9" rx="2" fill="#a9b8e0"/><rect x="26" y="24" width="9" height="9" rx="2" fill="#e8d7b0"/></svg></span><span><b>図鑑</b><small id="dexs"></small></span></button>
   </div>
 </section>
 
@@ -95,13 +99,17 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .vh h2{font-size:24px;margin:0;flex:1}
 .vh span{color:var(--mute);font-weight:700}
 .alist{display:flex;flex-direction:column;gap:8px}
-.ar{display:grid;grid-template-columns:40px minmax(0,1fr) 92px;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 6px 14px -12px rgba(90,55,20,.5)}
+.ar{display:grid;grid-template-columns:40px minmax(0,1fr) 84px;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 6px 14px -12px rgba(90,55,20,.5)}
 .ar svg.md{width:40px;height:40px}
 .ar b{display:block;font-size:15.5px;line-height:1.35}
 .ar p{margin:1px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
 .ar .rw{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .ar .rw .mini{width:48px;height:48px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--soft)}
 .ar .rw small{font-size:11px;line-height:1.3;color:var(--accd);font-weight:700}
+.pg{display:flex;align-items:center;gap:8px;margin-top:5px}
+.pg span{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.pg span i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f6c4a4,#e99a72)}
+.pg small{font-size:12px;font-weight:700;color:var(--accd);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ar.off{background:rgba(255,250,243,.55);box-shadow:none}
 .ar.off b{color:var(--mute)}
 .ar.off .mini{filter:grayscale(1);opacity:.6}
@@ -117,6 +125,71 @@ main.full{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .it.on small{color:var(--accd);font-weight:700}
 .it.lock{opacity:.6}
 .it.lock .pv{filter:grayscale(1)}
+</style>
+<section id="dexv" hidden>
+  <div class="vh"><button class="back">← もどる</button><h2>図鑑</h2><span id="dexn"></span></div>
+  <div class="tabs t2" id="dtabs"></div>
+  <div id="dexbody"></div>
+</section>
+<style>
+.tabs.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dt{background:var(--card);border-radius:14px;padding:6px;text-align:center;box-shadow:0 5px 12px -10px rgba(90,55,20,.5)}
+.dt i{display:block;aspect-ratio:1;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.dt b{display:block;font-size:12.5px;line-height:1.3;margin-top:4px}
+.dt small{display:block;font-size:10px;color:var(--mute);line-height:1.3}
+.dt.no{background:rgba(255,250,243,.5);box-shadow:none}
+.dt.no i{background:repeating-linear-gradient(45deg,#efe6d8 0 6px,#f7f0e5 6px 12px)}
+.dt.no b{color:var(--mute)}
+.mk{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:8px 10px;margin-bottom:8px;box-shadow:0 5px 12px -10px rgba(90,55,20,.5)}
+.mk .sw{display:flex;flex:none}
+.mk .sw i{width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.mk .sw i+i{width:20px;margin-left:-6px;border-radius:0 10px 10px 0}
+.mk div{flex:1;font-size:12.5px;color:var(--mute);line-height:1.45}
+.mk div b{display:block;font-size:15px;color:var(--ink)}
+.mk .s{font-size:18px;font-weight:700;color:var(--num)}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+</style>
+<section id="drawv" hidden>
+  <div class="dtop"><button class="back">← もどる</button><span></span><button id="dUndo" class="tb">もどす</button><button id="dClear" class="tb">全部消す</button><button id="dSave" class="btn" style="flex:none;min-height:40px;font-size:15px;padding:0 16px">保存</button></div>
+  <div class="dwrap" id="dwrap"><div class="dzoom" id="dzoom"><canvas id="dcv" aria-label="お絵描きの紙"></canvas></div>
+    <div class="zb"><button id="zIn" aria-label="拡大">＋</button><button id="zOut" aria-label="縮小">－</button><button id="zFit">全体</button></div></div>
+  <div class="dtools">
+    <div class="trow"><div class="seg" id="dmode"><button data-m="pen" class="on">筆</button><button data-m="er">消しゴム</button></div><div class="brushes" id="brushes"></div></div>
+    <div class="dcolors" id="dcolors"></div>
+    <div class="trow sl"><label>筆<input type="range" id="wPen" min="1" max="80" value="14"></label><label>消しゴム<input type="range" id="wEr" min="4" max="140" value="36"></label></div>
+    <div class="trow"><label class="tb up">写真を下に敷く<input type="file" accept="image/*" id="dPhoto" hidden></label><button class="tb" id="dPaper">白い紙にする</button></div>
+  </div>
+</section>
+<style>
+#drawv{display:flex;flex-direction:column;height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 34px)}
+.dtop{display:flex;align-items:center;gap:6px;min-height:46px}
+.dtop span{flex:1}
+.dtop .back{min-height:44px;color:var(--accd);font-weight:700}
+.tb{min-height:38px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--accd);font-size:13.5px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);display:inline-flex;align-items:center}
+.tb:disabled{opacity:.45}
+.dwrap{position:relative;flex:1;min-height:180px;overflow:hidden;border-radius:18px;background:#d9c4a3;touch-action:none;margin-top:4px}
+.dzoom{position:absolute;left:0;top:0;transform-origin:0 0}
+#dcv{display:block;box-shadow:0 8px 20px -10px rgba(60,35,10,.5);background:#fff}
+.zb{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.zb button{min-width:40px;height:40px;border-radius:999px;background:rgba(255,250,243,.92);color:var(--accd);font-weight:700;padding:0 10px;box-shadow:0 4px 10px -6px rgba(60,35,10,.5)}
+.dtools{flex:none;padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;gap:8px;align-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;flex:none;background:rgba(255,250,243,.6);border-radius:999px;padding:3px}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--accd);box-shadow:0 2px 6px rgba(90,55,20,.15)}
+.brushes,.dcolors{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.brushes button{flex:none;min-height:38px;padding:0 11px;border-radius:999px;background:var(--card);font-size:13px;font-weight:700;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}
+.brushes button.on{color:var(--accd);box-shadow:inset 0 0 0 2px var(--acc);background:var(--accs)}
+.dcolors button{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.dcolors button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--num)}
+.dcolors .none{font-size:13px;color:var(--mute);padding:8px 4px}
+.sl label{flex:1;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.sl input{flex:1;accent-color:var(--num);height:30px}
+.up{cursor:pointer}
+.saveov{position:fixed;inset:0;z-index:60;background:rgba(40,25,10,.7);display:grid;place-items:center;padding:20px;text-align:center;color:#fff}
+.saveov img{max-width:100%;max-height:70svh;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-touch-callout:default}
+.saveov p{margin:12px 0 0;font-weight:700}
 </style>
 <section id="achv" hidden>
   <div class="vh"><button class="back">← もどる</button><h2>実績</h2><span id="achn2"></span></div>
@@ -270,7 +343,7 @@ const SPOT=[[30,30],[44,30],[58,30],[72,30],[86,30],[36,66],[51,66],[66,66],[81,
 /* ---------- 保存 ---------- */
 const KEY='iromaze-v1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-store.ach=store.ach||{};store.pending=store.pending||[];store.equip=Object.assign({brush:'wood',bg:'wood',plate:'white',pal:'wood'},store.equip);
+store.ach=store.ach||{};store.pending=store.pending||[];store.dex=store.dex||[];store.equip=Object.assign({brush:'wood',bg:'wood',plate:'white',pal:'wood'},store.equip);
 if(store.equip.bg==='plain')store.equip.bg='wood';
 store.stats=Object.assign({games:0,rounds:0,streak90:0,streak85:0,bestStreak:0,autoUses:0},store.stats);
 if(store.top==null&&store.best){const v=Object.values(store.best).filter(x=>x!=null);if(v.length)store.top=Math.max(...v)}
@@ -398,8 +471,8 @@ function medal(on,a,i){const c=on?['#fbe3a0','#d6a640']:['#e4ddd2','#c9c0b2'];re
 
 /* ---------- 画面共通 ---------- */
 const $=id=>document.getElementById(id);
-const views=['home','achv','itemv','play','res'];
-const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('full',v==='play'||v==='home');scrollTo(0,0);if(v==='play')requestAnimationFrame(fit)};
+const views=['home','achv','itemv','play','res','dexv','drawv'];
+const show=v=>{for(const x of views)$(x).hidden=x!==v;$('main').classList.toggle('full',v==='play'||v==='home'||v==='drawv');if(v!=='drawv')leaveDraw();scrollTo(0,0);if(v==='play')requestAnimationFrame(fit)};
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)};
 const fmtD=v=>Number.isInteger(v)?String(v):String(+v.toFixed(2));
 const dropsHtml=d=>{const ks=KEYS.filter(k=>d[k]>.004);return ks.length?ks.map(k=>`<span><i style="background:${P[k].c}"></i>${P[k].n}×${fmtD(d[k])}</span>`).join(''):'なし'};
@@ -411,15 +484,21 @@ function itemCount(){let has=0,all=0;for(const c in ITEMS)for(const [id] of ITEM
 function renderHome(){
   $('best').innerHTML=store.top!=null?`${pct(store.top)}<small>%</small>`:'–';$('hbd').className='bd pk-'+store.equip.pal;
   $('plays').textContent=store.stats.games;$('streak').textContent=store.stats.streak90;
-  $('achn').textContent=`${achCount()} / ${ACH.length} 解除`;$('itn').textContent=`${itemCount()} 個`;
+  $('achn').textContent=`${achCount()} / ${ACH.length} 解除`;$('dexs').textContent=`${foundNames().size} / ${COLOR_NAMES.length} 色`;$('itn').textContent=`${itemCount()} 個`;
   $('mbrush').innerHTML=brushSvg(store.equip.brush);$('hbrush').innerHTML=brushSvg(store.equip.brush);
   show('home');showPending();
 }
 $('start').onclick=()=>startRound();
+function prog(a){const st=store.stats,n={first:1,p10:10,p25:25,p50:50,p100:100,p200:200}[a.id];
+  if(n)return[st.games,n,'回'];
+  const sk={st3:[st.streak90,3],st5:[st.streak85,5],st10:[st.streak90,10],st20:[st.streak90,20]}[a.id];if(sk)return[sk[0],sk[1],'回連続'];
+  if(a.id==='auto10')return[st.autoUses,10,'回'];
+  if(a.id==='all')return[ACH.filter(x=>x.id!=='all'&&store.ach[x.id]).length,ACH.length-1,'個'];
+  return null}
 function renderAch(){
   $('achn2').textContent=`${achCount()} / ${ACH.length}`;
   $('ach').innerHTML=ACH.map((a,i)=>{const on=!!store.ach[a.id],hide=a.secret&&!on;
-    return `<div class="ar ${on?'':'off'}">${medal(on,a,i)}<div><b>${hide?'ひみつの実績':a.n}</b><p>${hide?'条件はひみつ':a.d}</p></div><div class="rw"><span class="mini">${hide?'':pvInner(...a.r)}</span><small>${hide?'？？？':itemName(...a.r)}</small></div></div>`}).join('');
+    return `<div class="ar ${on?'':'off'}">${medal(on,a,i)}<div><b>${hide?'ひみつの実績':a.n}</b><p>${hide?'条件はひみつ':a.d}</p>${(()=>{const g=prog(a);if(!g||hide)return'';const c=on?g[1]:Math.min(g[0],g[1]);return `<div class="pg"><span><i style="width:${c/g[1]*100}%"></i></span><small>${c}${g[2]==='回連続'?'回':''} / ${g[1]}${g[2]}</small></div>`})()}</div><div class="rw"><span class="mini">${hide?'':pvInner(...a.r)}</span><small>${hide?'？？？':itemName(...a.r)}</small></div></div>`}).join('');
   show('achv');
 }
 let tab='brush';
@@ -661,7 +740,6 @@ function paperAnim(hex,T,done){
     g.fillStyle='#9a8a7c';g.font='700 12px Meiryo,"Hiragino Sans",sans-serif';g.fillText('あなたの色',x0,yA-8);}
   function stroke(xp){g.save();g.beginPath();g.moveTo(x0,yA+edge(x0,0,5));for(let x=x0;x<=xp;x+=3)g.lineTo(x,yA+edge(x,0,5));
     for(let x=xp;x>=x0;x-=3)g.lineTo(x,yB+edge(x,1,6));g.closePath();g.fillStyle=hex;g.fill();g.clip();
-    for(let i=0;i<18;i++){const y=yA+(yB-yA)*(i+.5)/18;g.strokeStyle=i%3?'rgba(255,255,255,.07)':'rgba(0,0,0,.05)';g.lineWidth=2;g.beginPath();g.moveTo(x0,y+edge(i*20,2,2));g.lineTo(xp,y+edge(i*20+50,2,2));g.stroke()}
     const gl=g.createLinearGradient(0,yA,0,yB);gl.addColorStop(0,'rgba(255,255,255,.28)');gl.addColorStop(.35,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,0,.06)');g.fillStyle=gl;g.fillRect(x0,yA-8,xp-x0,yB-yA+16);g.restore()}
   function knife(xp){g.save();g.translate(xp,(yA+yB)/2);g.rotate(-.12);const bh=(yB-yA)*1.15,bw=W*.07;
     g.shadowColor='rgba(60,35,10,.3)';g.shadowBlur=10;g.shadowOffsetY=5;const bg=g.createLinearGradient(-bw,0,bw,0);bg.addColorStop(0,'#c3c8d0');bg.addColorStop(.5,'#f7f9fb');bg.addColorStop(1,'#b5bbc5');
@@ -684,7 +762,7 @@ function finishRound(){
   const sec=(performance.now()-R0.t0)/1000,sc=scoreOf(T.lab,lab),near=nearest(lab),used=KEYS.filter(k=>drops[k]>.004),sum=used.reduce((a,k)=>a+drops[k],0);
   const st=store.stats;st.games++;st.rounds++;
   st.streak90=sc>=90?st.streak90+1:0;st.streak85=sc>=85?st.streak85+1:0;st.bestStreak=Math.max(st.bestStreak,st.streak90);
-  const isBest=store.top==null||sc>store.top;if(isBest)store.top=sc;save();
+  const isBest=store.top==null||sc>store.top;if(isBest)store.top=sc;store.dex.unshift({h:hex,n:near.no,t:T.no,th:T.hex,s:sc,at:Date.now()});store.dex=store.dex.slice(0,400);save();
   $('rscore').classList.remove('on');$('rpair').classList.remove('on');$('rfacts').classList.remove('on');
   $('rv').innerHTML=`0.00<small>%</small>`;$('rc').textContent='';
   $('rpair').innerHTML=card('見本',T.hex,noTxt(T.no),nameHtml(T))+card('あなたの色',hex,noTxt(near.no),nameHtml(near));
@@ -705,6 +783,99 @@ function finishRound(){
   });
 }
 $('home2').onclick=renderHome;$('again').onclick=()=>startRound();
+
+/* ---------- 図鑑 ---------- */
+const nameIndex=no=>AI[NAME_IDX[(no-1)*2]]*64+AI[NAME_IDX[(no-1)*2+1]];
+function foundNames(){const m=new Map();for(const d of store.dex){const j=nameIndex(d.n);if(!m.has(j))m.set(j,d)}return m}
+let dtab='names';
+function renderDex(){
+  const f=foundNames();$('dexn').textContent=`${f.size} / ${COLOR_NAMES.length}`;
+  $('dtabs').innerHTML=[['names','色の名前'],['made','作った色']].map(([k,n])=>`<button data-t="${k}" class="${dtab===k?'on':''}">${n}</button>`).join('');
+  if(dtab==='names'){
+    $('dexbody').innerHTML=`<div class="dgrid">${COLOR_NAMES.map(([n,y,h],j)=>f.has(j)?`<div class="dt"><i style="background:${h}"></i><b>${n}</b><small>${y||'&nbsp;'}</small></div>`:`<div class="dt no"><i></i><b>？？？</b><small>${j+1}</small></div>`).join('')}</div>`;
+  }else{
+    $('dexbody').innerHTML=store.dex.length?store.dex.map(d=>{const nm=COLOR_NAMES[nameIndex(d.n)],t=new Date(d.at);
+      return `<div class="mk"><span class="sw"><i style="background:${d.h}"></i><i style="background:${d.th}"></i></span><div><b>${nm[0]}</b>${noTxt(d.n)}・${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}</div><span class="s">${pct(d.s)}%</span></div>`}).join(''):'<div class="empty">まだ作った色はありません</div>';
+  }
+  show('dexv');
+}
+$('dtabs').onclick=e=>{const b=e.target.closest('button');if(b){dtab=b.dataset.t;renderDex()}};
+$('toDex').onclick=renderDex;
+
+/* ---------- お絵描き ---------- */
+const DW=900,DH=1200,mk=()=>{const c=document.createElement('canvas');c.width=DW;c.height=DH;return c};
+const bgL=mk(),artL=mk(),stL=mk(),bgx=bgL.getContext('2d'),artx=artL.getContext('2d'),stx=stL.getContext('2d');
+const dcv=$('dcv'),dx=dcv.getContext('2d');dcv.width=DW;dcv.height=DH;
+bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);
+const BTYPES=[['round','丸筆',1],['flat','平筆',1],['pen','筆ペン',1],['pencil','鉛筆',.9],['crayon','クレヨン',.92],['water','水彩',.32],['marker','マーカー',.5],['spray','スプレー',1]];
+let dstate={mode:'pen',type:'round',color:null,z:1,tx:0,ty:0,base:1},undoS=[],ddirty=true,loaded=false;
+function madeColors(){const seen=new Set(),out=[];for(const d of store.dex){if(!seen.has(d.h)){seen.add(d.h);out.push(d)}if(out.length>=80)break}return out}
+function renderDrawTools(){
+  $('brushes').innerHTML=BTYPES.map(([k,n])=>`<button data-b="${k}" class="${dstate.type===k?'on':''}">${n}</button>`).join('');
+  const cs=madeColors();if(!dstate.color&&cs.length)dstate.color=cs[0].h;
+  $('dcolors').innerHTML=cs.length?cs.map(d=>`<button data-c="${d.h}" class="${dstate.color===d.h?'on':''}" style="background:${d.h}" aria-label="${COLOR_NAMES[nameIndex(d.n)][0]}"></button>`).join(''):'<span class="none">ゲームで色を作ると、ここに並びます</span>';
+  for(const b of $('dmode').children)b.classList.toggle('on',b.dataset.m===dstate.mode);
+}
+$('brushes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.type=b.dataset.b;dstate.mode='pen';renderDrawTools()};
+$('dcolors').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.color=b.dataset.c;dstate.mode='pen';renderDrawTools()};
+$('dmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;dstate.mode=b.dataset.m;renderDrawTools()};
+function openDraw(){show('drawv');
+  if(!loaded){loaded=true;try{const u=localStorage.getItem('gahakusan-draw');if(u){const im=new Image();im.onload=()=>{artx.drawImage(im,0,0);ddirty=true};im.src=u}}catch(e){}}
+  renderDrawTools();requestAnimationFrame(()=>{fitDraw();drawLoop()})}
+function leaveDraw(){if(!loaded)return;try{localStorage.setItem('gahakusan-draw',artL.toDataURL('image/png'))}catch(e){}}
+$('toDraw').onclick=openDraw;
+function fitDraw(){const r=$('dwrap').getBoundingClientRect(),b=Math.min((r.width-16)/DW,(r.height-16)/DH);dstate.base=b;dcv.style.width=DW*b+'px';dcv.style.height=DH*b+'px';
+  dstate.z=1;dstate.tx=(r.width-DW*b)/2;dstate.ty=(r.height-DH*b)/2;applyZ()}
+function applyZ(){$('dzoom').style.transform=`translate(${dstate.tx}px,${dstate.ty}px) scale(${dstate.z})`}
+function zoomAt(f,cx,cy){const r=$('dwrap').getBoundingClientRect(),px=cx-r.left,py=cy-r.top,nz=Math.min(6,Math.max(1,dstate.z*f)),k=nz/dstate.z;
+  dstate.tx=px-(px-dstate.tx)*k;dstate.ty=py-(py-dstate.ty)*k;dstate.z=nz;applyZ()}
+$('zIn').onclick=()=>{const r=$('dwrap').getBoundingClientRect();zoomAt(1.5,r.left+r.width/2,r.top+r.height/2)};
+$('zOut').onclick=()=>{const r=$('dwrap').getBoundingClientRect();zoomAt(1/1.5,r.left+r.width/2,r.top+r.height/2)};
+$('zFit').onclick=fitDraw;
+addEventListener('resize',()=>{if(!$('drawv').hidden)fitDraw()});
+function drawLoop(){if($('drawv').hidden)return;if(ddirty){ddirty=false;dx.clearRect(0,0,DW,DH);dx.drawImage(bgL,0,0);dx.drawImage(artL,0,0);
+  if(cur){dx.globalAlpha=cur.alpha;dx.drawImage(stL,0,0);dx.globalAlpha=1}}requestAnimationFrame(drawLoop)}
+const toC=e=>{const r=dcv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*DW,(e.clientY-r.top)/r.height*DH]};
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+let cur=null;const ptrs=new Map();let pinch=null;
+function pushUndo(){try{undoS.push(artx.getImageData(0,0,DW,DH));if(undoS.length>8)undoS.shift()}catch(e){}}
+function stamp(x,y,ang,spd){const t=cur.type,w=cur.w,g=stx;
+  if(t==='flat'){g.save();g.translate(x,y);g.rotate(-.6);g.fillRect(-w/2,-w*.14,w,w*.28);g.restore()}
+  else if(t==='pen'){const ww=Math.max(w*.25,w*(1.15-Math.min(1,spd/40)));g.beginPath();g.arc(x,y,ww/2,0,7);g.fill()}
+  else if(t==='pencil'){const ww=Math.max(1.2,w*.25);for(let i=0;i<5;i++){g.globalAlpha=.35+Math.random()*.5;g.fillRect(x+(Math.random()-.5)*ww,y+(Math.random()-.5)*ww,1.6,1.6)}g.globalAlpha=1}
+  else if(t==='crayon'){for(let i=0;i<w*1.2;i++){const a=Math.random()*7,r=Math.random()*w/2;g.globalAlpha=.25+Math.random()*.6;g.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,2,2)}g.globalAlpha=1}
+  else if(t==='water'){const r=w*.9,gr=g.createRadialGradient(x,y,0,x,y,r),[R,G,B]=hexRgb(cur.color);gr.addColorStop(0,`rgba(${R},${G},${B},.55)`);gr.addColorStop(.75,`rgba(${R},${G},${B},.35)`);gr.addColorStop(1,`rgba(${R},${G},${B},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=cur.color}
+  else if(t==='spray'){for(let i=0;i<w*.8;i++){const a=Math.random()*7,r=Math.random()**.7*w;g.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1.6,1.6)}}
+  else{g.beginPath();g.arc(x,y,w/2,0,7);g.fill()}}
+function segment(a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),t=cur.type;
+  if(cur.mode==='er'){artx.save();artx.globalCompositeOperation='destination-out';artx.lineCap=artx.lineJoin='round';artx.lineWidth=cur.w;artx.beginPath();artx.moveTo(...a);artx.lineTo(...b);artx.stroke();artx.restore();return}
+  if(t==='round'||t==='marker'){stx.lineCap=stx.lineJoin='round';stx.lineWidth=cur.w;stx.strokeStyle=cur.color;stx.beginPath();stx.moveTo(...a);stx.lineTo(...b);stx.stroke();return}
+  const sp=t==='spray'||t==='crayon'?Math.max(2,cur.w*.25):t==='water'?Math.max(2,cur.w*.2):t==='pencil'?1.2:Math.max(1,cur.w*.12),n=Math.max(1,Math.ceil(d/sp));
+  for(let i=1;i<=n;i++)stamp(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,0,d)}
+function startStroke(e){if(dstate.mode==='pen'&&!dstate.color){toast('先にゲームで色を作ってください');return}
+  pushUndo();const bt=BTYPES.find(b=>b[0]===dstate.type);
+  cur={mode:dstate.mode,type:dstate.type,color:dstate.color,alpha:dstate.mode==='er'?1:bt[2],w:+(dstate.mode==='er'?$('wEr').value:$('wPen').value)*(dstate.type==='pencil'?.6:1),last:toC(e)};
+  stx.clearRect(0,0,DW,DH);stx.fillStyle=cur.color||'#000';segment(cur.last,[cur.last[0]+.01,cur.last[1]]);ddirty=true}
+function endStroke(){if(!cur)return;if(cur.mode==='pen'){artx.globalAlpha=cur.alpha;artx.drawImage(stL,0,0);artx.globalAlpha=1;stx.clearRect(0,0,DW,DH)}cur=null;ddirty=true}
+const W2=$('dwrap');
+W2.addEventListener('pointerdown',e=>{if(e.target.closest('.zb'))return;W2.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){if(cur){cur=null;stx.clearRect(0,0,DW,DH);const u=undoS.pop();if(u)artx.putImageData(u,0,0);ddirty=true}const [p1,p2]=[...ptrs.values()];pinch={d:Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),c:[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2]}}
+  else if(ptrs.size===1)startStroke(e)});
+W2.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&ptrs.size===2){const [p1,p2]=[...ptrs.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),c=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];
+    dstate.tx+=c[0]-pinch.c[0];dstate.ty+=c[1]-pinch.c[1];zoomAt(d/pinch.d,c[0],c[1]);pinch={d,c};return}
+  if(cur){const p=toC(e);segment(cur.last,p);cur.last=p;ddirty=true}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)endStroke()};
+W2.addEventListener('pointerup',up);W2.addEventListener('pointercancel',up);
+$('dUndo').onclick=()=>{const u=undoS.pop();if(u){artx.putImageData(u,0,0);ddirty=true}else toast('もどせる操作がありません')};
+$('dClear').onclick=()=>{pushUndo();artx.clearRect(0,0,DW,DH);ddirty=true;toast('全部消しました（もどすで戻せます）')};
+$('dPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);const k=Math.min(DW/im.width,DH/im.height),w=im.width*k,h=im.height*k;bgx.drawImage(im,(DW-w)/2,(DH-h)/2,w,h);URL.revokeObjectURL(u);ddirty=true;toast('写真を下に敷きました')};im.src=u;e.target.value=''};
+$('dPaper').onclick=()=>{bgx.fillStyle='#fffdf8';bgx.fillRect(0,0,DW,DH);ddirty=true};
+$('dSave').onclick=()=>{dx.clearRect(0,0,DW,DH);dx.drawImage(bgL,0,0);dx.drawImage(artL,0,0);
+  dcv.toBlob(async b=>{const name='gahakusan-'+Date.now()+'.png',file=new File([b],name,{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'画伯さんの絵'});return}}catch(err){if(err&&err.name==='AbortError')return}
+    const url=URL.createObjectURL(b),ov=document.createElement('div');ov.className='saveov';ov.innerHTML=`<div><img src="${url}" alt="描いた絵"><p>画像を長押しして「写真に保存」を選んでください</p><p style="font-weight:500;opacity:.8">タップで閉じる</p></div>`;
+    ov.onclick=()=>{ov.remove();URL.revokeObjectURL(url)};document.body.appendChild(ov)},'image/png')};
 
 renderHome();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
