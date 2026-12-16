@@ -393,7 +393,7 @@ const SPOT=[[30,30],[44,30],[58,30],[72,30],[86,30],[36,66],[51,66],[66,66],[81,
 /* ---------- 保存 ---------- */
 const KEY='iromaze-v1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-store.ach=store.ach||{};store.pending=store.pending||[];store.dex=store.dex||[];const needMig=store.dex.length&&!store.v2;store.equip=Object.assign({brush:'wood',bg:'wood',plate:'white',pal:'wood'},store.equip);
+store.ach=store.ach||{};store.pending=store.pending||[];store.dex=store.dex||[];store.equip=Object.assign({brush:'wood',bg:'wood',plate:'white',pal:'wood'},store.equip);
 if(store.equip.bg==='plain')store.equip.bg='wood';
 store.stats=Object.assign({games:0,rounds:0,streak90:0,streak85:0,bestStreak:0,autoUses:0},store.stats);
 if(store.top==null&&store.best){const v=Object.values(store.best).filter(x=>x!=null);if(v.length)store.top=Math.max(...v)}
@@ -875,7 +875,7 @@ function finishRound(){
 $('home2').onclick=renderHome;$('again').onclick=()=>startRound();
 
 /* ---------- 図鑑 ---------- */
-const nameIndex=no=>AI[NAME_IDX[(no-1)*2]]*64+AI[NAME_IDX[(no-1)*2+1]];
+const nameIndex=no=>{const i=Math.min(Math.max(1,no|0),TOTAL)-1;return AI[NAME_IDX[i*2]]*64+AI[NAME_IDX[i*2+1]]};
 function foundNames(){const m=new Map();for(const d of store.dex){const j=nameIndex(d.n);if(!m.has(j))m.set(j,d)}return m}
 let dtab='names';
 function renderDex(){
@@ -1018,7 +1018,9 @@ $('dSave').onclick=()=>{dx.clearRect(0,0,DW,DH);dx.drawImage(bgL,0,0);dx.drawIma
     const url=URL.createObjectURL(b),ov=document.createElement('div');ov.className='saveov';ov.innerHTML=`<div><img src="${url}" alt="描いた絵"><p>画像を長押しして「写真に保存」を選んでください</p><p style="font-weight:500;opacity:.8">タップで閉じる</p></div>`;
     ov.onclick=()=>{ov.remove();URL.revokeObjectURL(url)};document.body.appendChild(ov)},'image/png')};
 
-if(needMig){for(const d of store.dex){d.n=nearest(oklab(...hexLin(d.h))).no;d.t=0}}store.v2=1;save();
+// お題の表が変わったら、作った色の記録を色の値から新しい番号に付け直す
+const SAMPLE_VER=TOTAL+':'+RECIPES.slice(0,12);
+if(store.sv!==SAMPLE_VER){for(const d of store.dex){try{d.n=nearest(oklab(...hexLin(d.h))).no}catch(e){d.n=1}d.t=0}store.sv=SAMPLE_VER;save()}
 renderHome();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
